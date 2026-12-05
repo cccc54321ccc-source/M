@@ -260,15 +260,16 @@ a.b{color:inherit}
     <button class="b pri" id="sv-z" type="button">إغلاق</button>
   </div>
   <div class="sv-g" id="sv-g"></div>
-  <div id="sv-k" hidden role="dialog" aria-modal="true" aria-label="اختيار موقع">
+  <dialog id="sv-k" aria-label="اختيار موقع">
     <div class="sv-kc">
       <h3>اختر موقع للقسم <span id="sv-ki"></span></h3>
       <input id="sv-q" type="search" placeholder="ابحث في مواقعك" autocomplete="off">
       <div id="sv-l"></div>
       <div class="sv-r"><input id="sv-u" dir="ltr" inputmode="url" placeholder="أو اكتب رابط https://..." autocomplete="off"><button class="b pri" id="sv-go" type="button">فتح</button></div>
+      <p class="er" role="status"></p>
       <div class="sv-f"><button class="b" id="sv-clr" type="button">إفراغ القسم</button><button class="b" id="sv-x" type="button">إلغاء</button></div>
     </div>
-  </div>
+  </dialog>
 </div>
 <div id="bdp"></div>
 <div id="menu" class="menu" role="menu" hidden></div>
@@ -487,9 +488,10 @@ h2{font-size:22px}
 .sv-b iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff}
 .sv-e{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:10px;color:var(--mute);text-align:center;padding:12px}
 .sv-e p{margin:0}
-#sv-k{position:absolute;inset:0;z-index:5;display:grid;place-items:center;padding:16px;background:rgba(0,0,0,.45)}
-#sv-k[hidden]{display:none}
-.sv-kc{width:min(520px,100%);max-height:min(660px,100%);display:flex;flex-direction:column;gap:10px;padding:16px;background:var(--sf);border:1px solid var(--line);border-radius:18px;box-shadow:0 30px 80px -20px rgba(0,0,0,.5)}
+#sv-k{width:min(520px,calc(100% - 24px));max-height:min(680px,92vh);padding:0;overflow:hidden}
+#sv-k[open]{display:flex}
+.sv-kc{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;gap:10px;padding:16px;max-height:inherit}
+#sv-k .er{padding:0}
 .sv-kc h3{margin:0;font-size:17px}
 .sv-kc input{height:44px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:inherit;font:inherit;font-size:16px;min-width:0;width:100%}
 #sv-l{flex:1;min-height:90px;overflow:auto;display:grid;align-content:start;gap:4px}
@@ -1250,11 +1252,12 @@ function svList(){
   $('#sv-l').innerHTML=a.length?a.slice(0,80).map(i=>`<button class="sv-it" type="button" data-svi="${esc(i.id)}" style="--h:${hue(i.type)}"><i></i><span class="sv-in"><b>${esc(i.name)}</b><small dir="ltr">${esc(host(i.link))}</small></span>${used.has(svUp(i.link))?'<em>مفتوح</em>':''}</button>`).join(''):'<p class="sub" style="padding:12px;margin:0">'+(items.some(i=>ok(i.link))?'ما فيه نتائج.':'ما عندك مواقع محفوظة بعد. اكتب رابط تحت.')+'</p>';
 }
 function svPickOpen(i){
-  svPick=i;$('#sv-k').hidden=false;$('#sv-q').value='';$('#sv-ki').textContent=i+1;
+  svPick=i;$('#sv-k').showModal();$('#sv-q').value='';$('#sv-ki').textContent=i+1;
   $('#sv-u').value=(sv.slots[i]&&sv.slots[i].u)||'';$('#sv-clr').hidden=!(sv.slots[i]&&sv.slots[i].u);
   svList();setTimeout(()=>$('#sv-q').focus(),30);
 }
-const svPickClose=()=>{$('#sv-k').hidden=true;svPick=-1};
+const svPickClose=()=>{const k=$('#sv-k');if(k.open)k.close();svPick=-1};
+$('#sv-k').addEventListener('close',()=>{svPick=-1});
 function svSet(i,s){while(sv.slots.length<=i)sv.slots.push(null);sv.slots[i]=s;svSave();svPickClose();svFill(i)}
 function svGo(){
   let u=norm($('#sv-u').value);
@@ -1299,7 +1302,7 @@ $('#sv-k').addEventListener('click',e=>{if(e.target.id==='sv-k')svPickClose()});
 document.addEventListener('keydown',e=>{
   if(svw.hidden||e.key!=='Escape'||document.querySelector('dialog[open]'))return;
   e.preventDefault();
-  if(!$('#sv-k').hidden)svPickClose();else if(svMaxI>=0){svMaxI=-1;svLayout()}else svClose();
+  if($('#sv-k').open)svPickClose();else if(svMaxI>=0){svMaxI=-1;svLayout()}else svClose();
 },true);
 addEventListener('resize',()=>{if(!svw.hidden)svRender()});
 const svb=$('#svb');if(svb)svb.onclick=e=>svOpen(e.currentTarget);
