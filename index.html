@@ -1279,7 +1279,7 @@ function dvPrev(it){
   $('#dv-m').hidden=!L;
   if(!L){box.innerHTML=im?`<img class="dvim" data-fid="${esc(im.id)}" data-fc="${im.c?1:0}" alt="">`:`<div class="dvno"><b>لا يوجد رابط</b><span>أضف رابطاً لتظهر معاينة الموقع هنا.</span></div>`;if(im&&typeof hydrate==='function')try{hydrate()}catch(_){}return}
   const u=esc(it.link),bl=SVB.test(host(it.link));
-  if(dvMode==='live'&&!bl){box.innerHTML=`<iframe src="${u}" title="معاينة" loading="lazy" referrerpolicy="no-referrer" allow="fullscreen"></iframe><p class="dvh2">إذا بقيت الصفحة فاضية فالموقع يمنع العرض الداخلي، اضغط «لقطة».</p>`;return}
+  if(dvMode==='live'){box.innerHTML=`<iframe src="${esc(bl?FRAME+encodeURIComponent(it.link):it.link)}" title="معاينة" loading="lazy" referrerpolicy="no-referrer" allow="fullscreen"></iframe><p class="dvh2">إذا بقيت الصفحة فاضية فالموقع يمنع العرض الداخلي، اضغط «لقطة».</p>`;return}
   const s='https://image.thum.io/get/width/1280/crop/860/noanimate/'+encodeURI(it.link);
   box.innerHTML=`<div class="shot"><img src="${esc(s)}" alt="لقطة من ${esc(host(it.link))}" onerror="this.parentNode.classList.add('er')"><div class="dvno"><b>${esc(host(it.link))}</b><span>تعذرت اللقطة. افتح الرابط في تبويب جديد.</span></div></div>`;
   $('#dv-m').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.dv==='shot'));
@@ -1327,6 +1327,7 @@ const SVL={
   6:[{id:'6a',t:'3 × 2',c:3,r:2,k:svG(3,2)},{id:'6b',t:'2 × 3',c:2,r:3,k:svG(2,3)}]
 };
 const SVPORT={2:'2v',3:'3t',6:'6b'};
+const FRAME='https://library-frame.vercel.app/api/frame?u=';
 const SVB=/(^|\.)(google\.[a-z.]+|gstatic\.com|github\.com|x\.com|twitter\.com|facebook\.com|instagram\.com|linkedin\.com|youtube\.com|youtu\.be|claude\.ai|anthropic\.com|chatgpt\.com|openai\.com|perplexity\.ai|supabase\.com|vercel\.com|netlify\.com|reddit\.com|tiktok\.com|whatsapp\.com|telegram\.org|apple\.com|microsoft\.com|live\.com|bing\.com|yahoo\.com|duckduckgo\.com|amazon\.[a-z.]+|notion\.so|figma\.com|canva\.com|discord\.com|snapchat\.com|pinterest\.com|spotify\.com|netflix\.com|twitch\.tv|medium\.com|stackoverflow\.com|npmjs\.com|dribbble\.com|behance\.net|producthunt\.com|paypal\.com|stripe\.com|slack\.com|zoom\.us|trello\.com|airtable\.com|cloudflare\.com)$/i;
 const SVI={
   pick:'<path d="M4 7h16M4 12h16M4 17h10"/>',
@@ -1355,14 +1356,15 @@ function svFill(i){
   p.querySelector('[data-sv=reload]').hidden=!(s&&s.u);
   if(s&&s.u){
     const bl=SVB.test(host(s.u));
-    t.textContent=s.n||host(s.u);t.title=s.u;a.href=s.u;a.hidden=false;w.hidden=!(bl&&s.f);
-    if(bl&&!s.f){
+    t.textContent=s.n||host(s.u);t.title=s.u;a.href=s.u;a.hidden=false;w.hidden=!bl;
+    if(false){
       b.innerHTML=`<div class="sv-e"><p><b>${esc(host(s.u))}</b></p><p>هذا الموقع يمنع عرضه داخل الأقسام</p><a class="b pri" href="${esc(s.u)}" target="_blank" rel="noopener">افتحه في تبويب</a><button class="b" type="button" data-sv="force">جرّب العرض هنا</button></div>`;
       return;
     }
     if(!fr||fr.dataset.u!==s.u){
+      const src=bl?FRAME+encodeURIComponent(s.u):s.u;
       b.innerHTML='';
-      const f=document.createElement('iframe');f.dataset.u=s.u;f.src=s.u;f.title=s.n||host(s.u);
+      const f=document.createElement('iframe');f.dataset.u=s.u;f.src=src;f.title=s.n||host(s.u);
       f.setAttribute('allow','clipboard-write; fullscreen; autoplay; encrypted-media');
       b.appendChild(f);
       const h=document.createElement('a');h.className='sv-hint';h.href=s.u;h.target='_blank';h.rel='noopener';h.textContent='ما ظهر الموقع؟ افتحه في تبويب ↗';b.appendChild(h);
