@@ -1416,7 +1416,7 @@ document.addEventListener('click',e=>{
 var CAPU='https://library-frame.vercel.app/api/save';
 var CSQL="-- مكتبتي: تفعيل الحفظ السريع من زر المشاركة (شغّله مرة وحدة)\ncreate table if not exists public.lib_capture_keys (\n  user_id uuid primary key references auth.users(id) on delete cascade,\n  key text not null unique default encode(gen_random_bytes(16), 'hex'),\n  created_at timestamptz default now()\n);\nalter table public.lib_capture_keys enable row level security;\ndrop policy if exists \"lib_ck_sel\" on public.lib_capture_keys;\ndrop policy if exists \"lib_ck_ins\" on public.lib_capture_keys;\ndrop policy if exists \"lib_ck_del\" on public.lib_capture_keys;\ncreate policy \"lib_ck_sel\" on public.lib_capture_keys for select to authenticated using (user_id = auth.uid());\ncreate policy \"lib_ck_ins\" on public.lib_capture_keys for insert to authenticated with check (user_id = auth.uid());\ncreate policy \"lib_ck_del\" on public.lib_capture_keys for delete to authenticated using (user_id = auth.uid());\n\ncreate or replace function public.lib_capture(k text, nm text, lk text, nt text) returns text\nlanguage plpgsql security definer set search_path = public as $$\ndeclare uid uuid; nid text;\nbegin\n  select user_id into uid from public.lib_capture_keys where key = k;\n  if uid is null then raise exception 'bad_key'; end if;\n  nid := to_char(clock_timestamp(), 'YYYYMMDDHH24MISSMS') || substr(md5(random()::text), 1, 4);\n  insert into public.lib_items (id, user_id, data, updated_at)\n  values (nid, uid, jsonb_build_object(\n    'name', left(coalesce(nullif(nm, ''), lk, 'بدون اسم'), 120),\n    'type', 'أخرى',\n    'link', left(coalesce(lk, ''), 2000),\n    'file', '',\n    'tags', jsonb_build_array('وارد'),\n    'notes', left(coalesce(nt, ''), 1500),\n    'ts', (extract(epoch from clock_timestamp()) * 1000)::bigint,\n    'fav', false,\n    'opens', 0), now());\n  return nid;\nend $$;\nrevoke all on function public.lib_capture(text, text, text, text) from public;\ngrant execute on function public.lib_capture(text, text, text, text) to anon, authenticated;\n";
 var CAPS={key:null,err:'',busy:false};
-function capLink(){return CAPU+'?k='+(CAPS.key||'')}
+function capLink(){return CAPU+'?k='+(CAPS.key||'')+'&u='}
 function capMark(){return "javascript:(function(){window.open('"+capLink()+"&u='+encodeURIComponent(document.title+' '+location.href),'q','width=380,height=160')})()"}
 function capHtml(){
   if(!(window.ACCT&&ACCT.on))return '<p class="sub">سجّل دخولك أول عشان يتفعّل الحفظ السريع.</p>';
@@ -1425,13 +1425,13 @@ function capHtml(){
   return '<p class="sub">رابطك الخاص (لا تعطيه أحد، أي واحد معه الرابط يقدر يضيف لمكتبتك):</p>'
    +'<input type="text" readonly dir="ltr" value="'+esc(capLink())+'" onclick="this.select()" style="width:100%;margin:0 0 10px">'
    +'<div class="pills"><button class="b pri" data-cap="cp">نسخ الرابط</button><button class="b" data-cap="mk">نسخ زر للكمبيوتر</button><button class="b" data-cap="new">مفتاح جديد</button></div>'
-   +'<h3 style="margin:14px 0 8px;font-size:15px">تجهيز الآيفون / الآيباد (مرة وحدة)</h3>'
-   +'<ol class="capol"><li>افتح تطبيق «الاختصارات» واضغط <b>+</b>، وسمّه «مكتبتي».</li>'
-   +'<li>اضغط <b>(i)</b> وفعّل «إظهار في ورقة المشاركة»، واختر «الروابط» و«النص» فقط.</li>'
-   +'<li>أضف إجراء «الحصول على محتوى عنوان URL»، والصق فيه الرابط اللي نسخته فوق.</li>'
-   +'<li>اضغط السهم عليه: الطريقة <b>POST</b>، نص الطلب <b>نموذج</b>، أضف حقل <b>نص</b> اسمه <b>u</b> وقيمته «مدخلات الاختصار».</li>'
-   +'<li>أضف إجراء «عرض إشعار» وخله يعرض «محتوى عنوان URL».</li></ol>'
-   +'<p class="sub">بعدها من تويتر أو أي تطبيق: مشاركة ← مكتبتي. ينحفظ على طول باسمه ووصفه ووسم «وارد»، وتلقاه بالمكتبة.</p>';
+   +'<h3 style="margin:14px 0 8px;font-size:15px">تجهيز الآيفون / الآيباد (مرة وحدة، دقيقة)</h3>'
+   +'<p class="sub">أبل ما تسمح لأي موقع يركّب الاختصار عنك، فلازم تسويه مرة وحدة بنفسك. خلّيته خطوتين بس:</p>'
+   +'<ol class="capol"><li>اضغط «نسخ الرابط» فوق.</li>'
+   +'<li>في «الاختصارات»: ابحث عن إجراء <b>الحصول على محتوى عنوان URL</b> وأضفه.</li>'
+   +'<li>اضغط على كلمة <b>URL</b> داخله ← <b>الصق</b>. ثم اضغط بعد آخر حرف (بعد <b>u=</b>) واختر من الشريط فوق الكيبورد <b>«مدخلات الاختصار»</b>.</li>'
+   +'<li>اضغط <b>(i)</b> فوق ← فعّل <b>«إظهار في ورقة المشاركة»</b> ← اترك «الروابط» و«النص» فقط ← سمّه «مكتبتي».</li></ol>'
+   +'<p class="sub">خلاص. من تويتر أو أي تطبيق: <b>مشاركة ← مكتبتي</b> وينحفظ على طول باسمه ووصفه ووسم «وارد».</p>';
 }
 async function capLoad(){
   const A=window.ACCT;if(!(A&&A.on&&A.user)||CAPS.busy||CAPS.key)return;CAPS.busy=true;
