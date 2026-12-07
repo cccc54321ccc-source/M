@@ -283,23 +283,7 @@ a.b{color:inherit}
     </div></div>
   </div>
 </div></dialog>
-<dialog id="ms-d" aria-label="رسالة جديدة"><div class="msw">
-  <div class="dvh"><b>رسالة جديدة</b><span class="sp"></span><button class="b" type="button" data-ms="x" aria-label="إغلاق">✕</button></div>
-  <div class="msb">
-    <label class="msl3" for="ms-pq">إلى</label>
-    <input id="ms-pq" type="search" placeholder="ابحث بالاسم أو الإيميل" autocomplete="off">
-    <div id="ms-pl" class="mspl"></div>
-    <label class="msl3" for="ms-iq">الرابط اللي تبغى ترسله</label>
-    <div id="ms-it"></div>
-    <input id="ms-iq" type="search" placeholder="ابحث في مكتبتك" autocomplete="off">
-    <div id="ms-il" class="mspl"></div>
-    <div id="ms-man" hidden><input id="ms-mn" placeholder="الاسم (اختياري)" dir="auto"><input id="ms-ml" placeholder="https://" dir="ltr" inputmode="url"></div>
-    <button class="b msmb" id="ms-mb" type="button" data-ms="manual">أو اكتب رابط جديد</button>
-    <label class="msl3" for="ms-nt">رسالة (اختياري)</label>
-    <textarea id="ms-nt" rows="2" maxlength="500" placeholder="اكتب ملاحظة قصيرة لصاحبك" dir="auto"></textarea>
-  </div>
-  <div class="msf"><p class="er" id="ms-er" role="alert"></p><button class="b pri" id="ms-go" type="button" data-ms="send">إرسال</button></div>
-</div></dialog>
+<dialog id="ms-d" aria-label="الرسائل"><div class="msw" id="ms-w"></div></dialog>
 <div id="menu" class="menu" role="menu" hidden></div>
 <div id="toast" role="status" hidden></div>
 
@@ -694,45 +678,145 @@ body .sub,body .hd0 p{font-size:13px}
 }
 </style>
 <style id="ms-css">
-.msbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 18px}
-.msbar .sp{flex:1}
-.mst{margin:0!important;max-width:100%}
-.mst .tab b{margin-inline-start:4px}
-.msl2{display:grid;gap:12px}
-.msc{display:flex;gap:14px;padding:16px;border:1px solid var(--line);border-radius:22px;background:var(--sf)}
-.msc.nw{border-color:color-mix(in srgb,var(--acc) 45%,var(--line));box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 12%,transparent)}
-.msa{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;font-weight:700;background:hsl(var(--h,220) 60% 50%/.18);color:hsl(var(--h,220) 70% 62%)}
-.msm{flex:1;min-width:0;display:grid;gap:8px}
-.msh2{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.msh2 span{color:var(--mute);font-size:13px}
-.msst{margin-inline-start:auto;font-size:12.5px;color:var(--mute);padding:3px 10px;border-radius:999px;background:var(--hov)}
-.msst.ok{color:#2fa866;background:rgba(47,168,102,.12)}
-.msst.new{color:var(--acc);background:color-mix(in srgb,var(--acc) 14%,transparent)}
-.msi{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.msi b{font-size:18px;overflow-wrap:anywhere}
-.msi i{font-style:normal;font-size:12.5px;padding:2px 10px;border-radius:999px;background:hsl(var(--h,220) 60% 50%/.16);color:hsl(var(--h,220) 70% 60%)}
-.msl{color:var(--acc);font-size:13.5px;text-decoration:none;justify-self:start;overflow-wrap:anywhere}
-.msn{margin:0;padding:10px 14px;border-radius:14px;background:var(--hov);line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
-.msx{display:flex;gap:8px;flex-wrap:wrap}.msx .b{border-radius:999px;text-decoration:none;display:inline-flex;align-items:center}
+.msv,#ms-d{--mbg:#f4f4f5;--mcard:#fff;--mfld:#f2f2f3;--mtx:#0e0e10;--mmu:#8e8e93;--mbl:#2a5cf5;--mlm:#c8f000;--mon:#5f8a00;--monb:rgba(190,235,0,.16);--mbtn:#fff;--msh:0 1px 2px rgba(0,0,0,.04),0 14px 30px -20px rgba(0,0,0,.28);--mln:rgba(0,0,0,.08)}
+:root:not([data-theme="light"]) .msv,:root:not([data-theme="light"]) #ms-d{--mbg:#121214;--mcard:#1c1c1f;--mfld:#26262a;--mtx:#f4f4f5;--mmu:#8e8e96;--mbl:#3b6bff;--mon:#c8f000;--monb:rgba(200,240,0,.1);--mbtn:#2a2a2e;--msh:0 0 0 1px rgba(255,255,255,.04);--mln:rgba(255,255,255,.08)}
+:root[data-theme="dark"] .msv,:root[data-theme="dark"] #ms-d{--mbg:#121214;--mcard:#1c1c1f;--mfld:#26262a;--mtx:#f4f4f5;--mmu:#8e8e96;--mbl:#3b6bff;--mon:#c8f000;--monb:rgba(200,240,0,.1);--mbtn:#2a2a2e;--msh:0 0 0 1px rgba(255,255,255,.04);--mln:rgba(255,255,255,.08)}
+.msv{max-width:520px;margin:0 auto;padding:6px 16px 110px;color:var(--mtx);background:var(--mbg);border-radius:34px;min-height:calc(100dvh - 140px);position:relative}
+.msv button,#ms-d button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
+.msv input,#ms-d input,#ms-d textarea,.msv textarea{font:inherit;color:var(--mtx);background:none;border:0;outline:0;min-width:0}
+.msv input::placeholder,#ms-d input::placeholder,#ms-d textarea::placeholder,.msv textarea::placeholder{color:var(--mmu)}
+.mshd,.msh0{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 0 10px}
+.mshd h1,.msttl h1,.msttl h2{margin:0;font-size:20px;font-weight:600;letter-spacing:-.01em;text-align:center;line-height:1.3}
+.msttl{flex:1;min-width:0;text-align:center}.msttl small{display:block;margin-top:2px;font-size:13px;color:var(--mmu);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mshd>h1{flex:1}
+.msbtn{flex:none;width:46px;height:46px;border-radius:50%!important;display:grid!important;place-items:center;background:var(--mbtn)!important;box-shadow:var(--msh);color:var(--mtx)}
+.msbtn.ghost{visibility:hidden}
+.msh3{display:flex;align-items:baseline;justify-content:space-between;margin:20px 4px 10px}.msh3.b{margin-top:22px}
+.msh3 h2{margin:0;font-size:19px;font-weight:700}
+.msadd{color:var(--mmu)!important;font-size:15px}
+.mschips{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 8px;margin:0 -16px;padding-inline:16px;scrollbar-width:none}.mschips::-webkit-scrollbar{display:none}
+.mschip{flex:none;height:50px;display:flex!important;align-items:center;gap:8px;padding:0 18px!important;border-radius:26px!important;background:var(--mcard)!important;box-shadow:var(--msh);font-size:15.5px;white-space:nowrap}
+.mschip b{font-weight:500;max-width:150px;overflow:hidden;text-overflow:ellipsis}
+.mschip.qr{width:50px;padding:0!important;justify-content:center}
+.mschip svg{color:var(--mtx);opacity:.8}
+.mscard{background:var(--mcard);border-radius:28px;box-shadow:var(--msh);padding:14px}
+.msfind{margin-top:10px}
+.msfield{display:flex;align-items:center;gap:10px;height:52px;padding:0 6px 0 14px;border-radius:18px;background:var(--mfld);color:var(--mmu)}
+.msfield input{flex:1;font-size:15.5px;letter-spacing:.04em}
+.msfield.sq{margin-bottom:8px;padding-inline:14px}.msfield.sq input{letter-spacing:0}
+.msgo{flex:none;width:44px;height:38px;border-radius:14px!important;display:grid!important;place-items:center;background:var(--mbtn)!important;color:var(--mtx)!important;box-shadow:var(--msh)}
+.msppl{display:flex;gap:14px;overflow-x:auto;padding:16px 2px 4px;scrollbar-width:none;align-items:flex-start}.msppl::-webkit-scrollbar{display:none}
+.msper{flex:none;width:68px;display:grid!important;justify-items:center;gap:6px}.msper b{font-weight:500;font-size:13.5px;max-width:68px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.msa{flex:none;display:grid;place-items:center;width:var(--s,48px);height:var(--s,48px);border-radius:50%;font-weight:700;font-size:calc(var(--s,48px)*.38);background:hsl(var(--h,220) 55% 55%/.2);color:hsl(var(--h,220) 65% 55%)}
+.msplus{flex:none;width:44px;height:44px;margin-top:10px;border-radius:50%!important;display:grid!important;place-items:center;background:var(--mfld)!important}
+.mstiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:10px}
+.mstile{height:118px;border-radius:24px!important;background:var(--mcard)!important;box-shadow:var(--msh);display:flex!important;flex-direction:column;justify-content:space-between;align-items:flex-start;padding:14px!important;text-align:start}
+.mstile b{font-weight:500;font-size:15px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.msico{position:relative;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:var(--mfld);color:var(--mmu)}
+.msdot{position:absolute;top:-3px;inset-inline-end:-3px;width:13px;height:13px;border-radius:50%;background:var(--mlm);box-shadow:0 0 0 3px var(--mcard)}
+.msring{color:var(--mmu);margin-top:-2px}
+.mslist{padding:8px 6px}
+.msrow{width:100%;display:flex!important;align-items:center;gap:14px;padding:12px 10px!important;border-radius:18px!important;text-align:start}
+.msrow:active{background:var(--mfld)!important}
+.msri{flex:none;width:36px;display:grid;place-items:center;color:var(--mmu)}
+.msrt{flex:1;min-width:0;display:grid;gap:2px}.msrt b{font-weight:500;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.msrt small{color:var(--mmu);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.msrm{flex:none;display:grid;justify-items:end;gap:4px;font-size:12px;color:var(--mmu)}
+.msun{font-style:normal;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:var(--mlm);color:#1a2200;font-weight:700;font-size:12px;line-height:20px;text-align:center}
+.msempty{margin:14px;text-align:center;color:var(--mmu);font-size:14px;line-height:1.7}.msempty.sm{margin:10px}
+.mserr{margin:8px 4px 0;color:#e5484d;font-size:13px}
+.msnote{margin:10px 6px;color:var(--mmu);font-size:13px;line-height:1.7}
+.msnav{position:sticky;bottom:14px;z-index:5;display:flex;gap:10px;align-items:center;margin-top:18px}
+.msnp{flex:1;display:flex;gap:4px;padding:6px;border-radius:34px;background:color-mix(in srgb,var(--mcard) 86%,transparent);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);box-shadow:var(--msh)}
+.msnb{flex:1;display:grid!important;justify-items:center;gap:3px;padding:9px 4px!important;border-radius:28px!important;color:var(--mtx);font-size:11.5px;font-weight:500}
+.msnb.on{background:var(--monb)!important;color:var(--mon)}
+.mssr{flex:none;width:62px;height:62px;border-radius:50%!important;display:grid!important;place-items:center;background:color-mix(in srgb,var(--mcard) 86%,transparent)!important;-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);box-shadow:var(--msh)}
+.mssr.on{color:var(--mon)}
+body:has(#msroot) #sech{display:none!important}
+.msv{width:100%;box-sizing:border-box;min-width:0;overflow-x:clip;display:flex;flex-direction:column}
+.msnav,.mscomp{margin-top:auto}.msnav{padding-top:18px}.msfeed{flex:1 1 auto}
+.msv>*,.msw>*{min-width:0;max-width:100%}
+.msbody{grid-template-columns:minmax(0,1fr);grid-auto-rows:max-content;min-width:0;flex:1 1 auto;min-height:0}
+.msmem,.msts,.mschips,.msppl{flex:none}
+#ms-d{max-width:100vw;box-sizing:border-box}
+.msv textarea:focus-visible,.msv input:focus-visible,#ms-d input:focus-visible,#ms-d textarea:focus-visible,.msv textarea:focus,.msv input:focus,#ms-d input:focus,#ms-d textarea:focus{outline:0!important;box-shadow:none!important;border:0!important}
+.msgrp .msbp{background:var(--mcard)!important}
+#ms-d .msbtn:focus-visible{outline:0!important}
+/* المحادثة */
+.msfeed{display:grid;gap:12px;padding:10px 0 24px;align-content:start;min-height:40vh}
+.msb2{display:grid;gap:4px;max-width:84%}.msb2.me{justify-self:start}.msb2.th{justify-self:end}
+.msb2 time{font-size:11px;color:var(--mmu);padding:0 8px}.msb2.th time{justify-self:end}
+.msw0{color:var(--mmu);font-size:12px;padding:0 8px}
+.msbu{display:grid;gap:8px;padding:12px 16px;border-radius:24px;background:var(--mcard);box-shadow:var(--msh);line-height:1.65;overflow-wrap:anywhere}
+.msbu p{margin:0;white-space:pre-wrap}
+.msb2.me .msbu{background:var(--mbl);color:#fff}
+.msit2{display:grid;gap:6px;padding:12px;border-radius:18px;background:var(--mfld);color:var(--mtx)}
+.msit2 b{font-size:15px}.msit2 a{color:var(--mbl);font-size:12.5px;text-decoration:none;justify-self:start}
+.msit2 button{justify-self:start;height:34px;padding:0 16px!important;border-radius:17px!important;background:var(--mbl)!important;color:#fff!important;font-size:13.5px}
+.msty{justify-self:start;font-size:12px;padding:2px 10px;border-radius:999px;background:hsl(var(--h,220) 60% 50%/.16);color:hsl(var(--h,220) 70% 50%)}
+.msok{display:inline-flex;align-items:center;gap:4px;color:var(--mon);font-size:13px}
+.mscomp{position:sticky;bottom:12px;z-index:5;display:grid;gap:8px}
+.mscf{display:flex;align-items:flex-end;gap:8px;padding:8px;border-radius:30px;background:color-mix(in srgb,var(--mcard) 90%,transparent);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);box-shadow:var(--msh)}
+.mscf textarea{flex:1;width:0;resize:none;max-height:120px;padding:11px 4px;font-size:16px;line-height:1.5}
+.msatt,.mssend{flex:none;width:44px;height:44px;border-radius:50%!important;display:grid!important;place-items:center}
+.msatt{background:var(--mfld)!important}.mssend{background:var(--mbl)!important;color:#fff!important}
+.msdr{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 8px 8px 14px;border-radius:20px;background:var(--mcard);box-shadow:var(--msh)}.msdr span{display:flex;align-items:center;gap:8px;min-width:0}.msdr b{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.msdr button{width:30px;height:30px;border-radius:50%!important;display:grid!important;place-items:center;background:var(--mfld)!important}
+/* النافذة السفلية: إنشاء قروب */
+#ms-d{width:min(480px,100vw);max-height:94dvh;padding:0;border:0;border-radius:34px;background:var(--mcard);color:var(--mtx);overflow:hidden}
+#ms-d::backdrop{background:rgba(10,10,14,.5);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+#ms-d[open]{display:flex;flex-direction:column}
+@media (max-width:820px){#ms-d{margin:auto auto 0;border-radius:34px 34px 0 0}}
+.msw{display:flex;flex-direction:column;min-height:0;max-height:94dvh}
+.msgrab{display:grid;place-items:center;padding-top:8px}.msgrab i{width:44px;height:5px;border-radius:3px;background:var(--mln)}
+.msh0{padding:10px 20px 6px}.msh0 .msbtn{width:56px;height:56px;background:var(--mfld)!important;box-shadow:none}
+.msh0 .msttl h2{font-size:25px;font-weight:500}.msh0 .msttl small{font-size:15px}
+.msbody{padding:10px 20px 8px;overflow:auto;display:grid;gap:14px;align-content:start}
+.msgrp{border-radius:30px;background:var(--mfld);padding:6px 8px;transition:opacity .2s}.msgrp.off{opacity:.62}
+.msgrp hr{border:0;border-top:1px solid var(--mln);margin:0 12px 0 18px}
+.msr2{display:flex;align-items:center;gap:12px;min-height:76px;padding:6px 6px 6px 18px;color:var(--mtx)}
+.msr2 input{flex:1;font-size:18px}
+.msw1{flex:none;width:56px;height:56px;border-radius:50%;display:grid;place-items:center;background:var(--mcard)}.msw1.flat{background:none}
+.msmem{display:flex;gap:16px;overflow-x:auto;padding:8px 2px;scrollbar-width:none;align-items:flex-start}.msmem::-webkit-scrollbar{display:none}
+.msmadd,.msmm{flex:none;width:76px;display:grid!important;justify-items:center;gap:3px;text-align:center}
+.msmc{width:72px;height:72px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--mln);margin-bottom:5px}
+.msmadd b,.msmm b{font-weight:500;font-size:15px;max-width:76px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.msmadd small,.msmm small{color:var(--mmu);font-size:12.5px}
+.msset{margin:8px 6px 0;font-size:17px;font-weight:400;color:var(--mmu)}
+.msts{display:flex;gap:10px;overflow-x:auto;padding:2px 0 4px;scrollbar-width:none}.msts::-webkit-scrollbar{display:none}
+.msts1{flex:none;width:150px;height:132px;border-radius:26px!important;background:var(--mfld)!important;display:flex!important;flex-direction:column;justify-content:space-between;align-items:flex-start;padding:16px!important;text-align:start;border:1.5px solid transparent!important}
+.msts1.on{border-color:var(--mbl)!important}
+.msts1 b{font-size:16px;font-weight:500;line-height:1.35;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.msts1.tg{cursor:default}.tgt{display:grid;gap:4px}.msts1.tg b{font-size:17px}.msts1.tg p{margin:0;color:var(--mmu);font-size:13px;line-height:1.4}
+.mstic{color:var(--mtx)}
+.mstog{direction:ltr;width:84px;height:46px;border-radius:23px!important;background:#c9c9ce!important;display:flex!important;align-items:center;justify-content:flex-start;padding:3px!important;position:relative;transition:background .2s}
+.mstog u{width:40px;height:40px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.25);transition:transform .2s;order:1}
+.mstog i{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:#fff;display:none;font-style:normal}
+.mstog.on{background:var(--mbl)!important}.mstog.on u{transform:translateX(38px)}.mstog.on i{display:block}
+.msfoot{padding:10px 20px 20px;display:grid;gap:6px}
+.mscta{height:62px;border-radius:31px!important;background:var(--mbl)!important;color:#fff!important;font-size:19px;font-weight:500}
+.mscta:disabled{opacity:.6}
+.msmp{max-height:300px;overflow:auto;padding:10px;border-radius:26px;background:var(--mfld);box-shadow:none}
+.msmp .msfield{background:var(--mcard)}
+.msmp textarea{width:100%;box-sizing:border-box;resize:vertical;padding:10px;font-size:16px;line-height:1.6}
+.msprow{width:100%;display:flex!important;align-items:center;gap:12px;padding:8px!important;border-radius:18px!important;text-align:start}
+.msprow b{flex:1;min-width:0;font-weight:500;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.msprow small{color:var(--mmu);font-size:12px;max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.msprow i{flex:none;width:26px;height:26px;border-radius:50%;border:1.5px solid var(--mln);display:grid;place-items:center;font-style:normal}
+.msprow.on i{background:var(--mbl);border-color:var(--mbl);color:#fff}
+.msclr,.msbp{height:42px;padding:0 18px!important;border-radius:21px!important;background:var(--mfld)!important;color:var(--mtx);font-size:14.5px;display:inline-flex!important;align-items:center;justify-content:center;gap:6px}
+.msmp .msbp,.msmp .msclr{background:var(--mcard)!important}
+.msbp.pri{background:var(--mbl)!important;color:#fff!important}.msbp.bad{color:#e5484d!important}.msbp.wide{width:100%;height:52px;border-radius:26px!important}
+.mscode{display:grid;gap:12px;justify-items:center;text-align:center;padding:22px 14px}
+.mscode small{color:var(--mmu);font-size:13px}.mscode b{font-size:38px;letter-spacing:.16em;font-weight:700;font-variant-numeric:tabular-nums}
+.mscode p{margin:0;color:var(--mmu);font-size:13px;line-height:1.7}.mscb{display:flex;gap:8px}
+/* تفعيل */
 .msu{display:grid;gap:14px;max-width:640px;padding:22px;border:1px solid var(--line);border-radius:22px;background:var(--sf)}
 .msu h2{margin:0}.msu p,.msu ol{margin:0;line-height:1.8;color:var(--mute)}.msu ol{padding-inline-start:20px}
 .msu .pills{display:flex;gap:8px;flex-wrap:wrap}.msu .b{text-decoration:none;display:inline-flex;align-items:center;border-radius:999px}
 .msu textarea{width:100%;font:12px/1.5 ui-monospace,Menlo,monospace;border-radius:14px;padding:12px;background:var(--bg);color:var(--ink);border:1px solid var(--line);resize:vertical}
-#ms-d{width:min(560px,calc(100% - 24px));max-height:calc(100% - 24px);border-radius:28px}
-#ms-d[open]{display:flex;flex-direction:column}
-.msw{display:flex;flex-direction:column;min-height:0;max-height:calc(100dvh - 24px)}
-.msb{padding:16px 20px;display:grid;gap:10px;overflow:auto}
-.msl3{font-size:13px;color:var(--mute);margin-top:6px}
-.msb input,.msb textarea{width:100%;box-sizing:border-box;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink);font:inherit}
-.mspl{display:grid;grid-auto-rows:max-content;gap:6px;max-height:220px;overflow:auto}
-.msp{flex-shrink:0;min-height:56px;display:flex;align-items:center;gap:12px;width:100%;padding:8px 10px;border:1px solid transparent;border-radius:16px;background:var(--hov);color:var(--ink);text-align:start}
-.msp .msa{width:38px;height:38px}.msp>span:nth-child(2){flex:1;min-width:0;display:grid}.msp small{color:var(--mute);overflow:hidden;text-overflow:ellipsis}
-.msp.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,var(--hov))}.msp i{font-style:normal;color:var(--acc);font-weight:700}
-.msit{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;border:1px solid var(--line);border-radius:16px;background:var(--hov)}.msit>div{display:grid;min-width:0}.msit small{color:var(--mute)}
-#ms-man{display:grid;gap:8px}
-.msmb{justify-self:start;border-radius:999px}
-.msf{display:flex;align-items:center;gap:12px;padding:12px 20px 18px;border-top:1px solid var(--line)}.msf .er{flex:1;margin:0;color:var(--bad,#e5484d);font-size:13px}.msf .b{border-radius:999px;min-height:44px;padding:0 22px}
 .nv .ubd,.ubd{position:absolute;top:-2px;inset-inline-end:-2px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#ef4444!important;color:#fff!important;line-height:20px!important;font-size:11px!important;font:700 11px/18px system-ui;font-style:normal;text-align:center;box-shadow:0 0 0 2px var(--cap)}
-@media (max-width:820px){.msc{padding:14px;gap:10px}.msa{width:38px;height:38px}.msst{margin-inline-start:0}}
+@media (max-width:820px){.msv{border-radius:26px;padding-inline:12px;min-height:calc(100dvh - 90px)}.mschips{margin:0 -12px;padding-inline:12px}}
 </style>
 <style id="cap-css">.capol{margin:0 0 10px;padding-inline-start:20px;line-height:1.9;color:var(--ink)}.capol b{font-weight:700}#capbox input[type=text]{padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--sf);color:var(--ink);font:13px ui-monospace,monospace}</style>
 <style id="sv-css">
@@ -1486,113 +1570,358 @@ document.addEventListener('click',e=>{
   if(x.id==='mb'){if(m)b.classList.toggle('pn');else{b.classList.remove('sc');sv('0')}return}
   b.classList.remove('pn');
 });
-/* ===== الرسائل بين المستخدمين ===== */
-const MS={tab:'in',rows:[],ppl:[],ok:undefined,t:0,busy:0,sel:new Set(),item:null,manual:false,err:''};
-const MSQL="-- مكتبتي: تفعيل الرسائل بين المستخدمين (شغّله مرة وحدة)\ncreate table if not exists public.lib_profiles (\n  user_id uuid primary key references auth.users(id) on delete cascade,\n  email text, name text, avatar text,\n  created_at timestamptz default now()\n);\nalter table public.lib_profiles enable row level security;\ndrop policy if exists \"lib_profiles_read\" on public.lib_profiles;\ncreate policy \"lib_profiles_read\" on public.lib_profiles for select to authenticated using (true);\n\ncreate or replace function public.lib_sync_profile() returns trigger\nlanguage plpgsql security definer set search_path = public as $$\nbegin\n  insert into public.lib_profiles(user_id, email, name, avatar)\n  values (new.id, new.email,\n          coalesce(nullif(new.raw_user_meta_data->>'name',''), split_part(new.email,'@',1)),\n          new.raw_user_meta_data->>'avatar')\n  on conflict (user_id) do update\n    set email = excluded.email, name = excluded.name, avatar = excluded.avatar;\n  return new;\nend $$;\ndrop trigger if exists lib_sync_profile on auth.users;\ncreate trigger lib_sync_profile after insert or update on auth.users\nfor each row execute function public.lib_sync_profile();\n\ninsert into public.lib_profiles(user_id, email, name, avatar)\nselect id, email, coalesce(nullif(raw_user_meta_data->>'name',''), split_part(email,'@',1)), raw_user_meta_data->>'avatar'\nfrom auth.users\non conflict (user_id) do nothing;\n\ncreate table if not exists public.lib_shares (\n  id uuid primary key default gen_random_uuid(),\n  from_id uuid not null references auth.users(id) on delete cascade,\n  to_id uuid not null references auth.users(id) on delete cascade,\n  item jsonb not null,\n  note text,\n  status text not null default 'new',\n  created_at timestamptz not null default now(),\n  added_at timestamptz\n);\ncreate index if not exists lib_shares_to_idx on public.lib_shares(to_id, created_at desc);\ncreate index if not exists lib_shares_from_idx on public.lib_shares(from_id, created_at desc);\nalter table public.lib_shares enable row level security;\ndrop policy if exists \"lib_shares_select\" on public.lib_shares;\ndrop policy if exists \"lib_shares_insert\" on public.lib_shares;\ndrop policy if exists \"lib_shares_update\" on public.lib_shares;\ndrop policy if exists \"lib_shares_delete\" on public.lib_shares;\ncreate policy \"lib_shares_select\" on public.lib_shares for select to authenticated\n  using (from_id = auth.uid() or to_id = auth.uid());\ncreate policy \"lib_shares_insert\" on public.lib_shares for insert to authenticated\n  with check (from_id = auth.uid() and to_id <> auth.uid());\ncreate policy \"lib_shares_update\" on public.lib_shares for update to authenticated\n  using (to_id = auth.uid()) with check (to_id = auth.uid());\ncreate policy \"lib_shares_delete\" on public.lib_shares for delete to authenticated\n  using (from_id = auth.uid() or to_id = auth.uid());\n";
-const msMissing=e=>/42P01|PGRST20[45]|does not exist|schema cache|relation/i.test((e&&(e.code+' '+e.message))||'');
+/* ===== الرسائل: كود خاص + قروبات ===== */
+const MS={ok:undefined,t:0,busy:0,me:null,ppl:{},con:new Set(),rooms:[],mem:[],msgs:[],room:null,flt:'all',q:'',srch:false,err:'',codeErr:'',c:null,sheet:'',draft:null,tick:0};
+const MSQL="-- مكتبتي: رسائل خاصة بالكود + قروبات (شغّله مرة وحدة)\ncreate table if not exists public.lib_profiles (\n  user_id uuid primary key references auth.users(id) on delete cascade,\n  email text, name text, avatar text,\n  created_at timestamptz default now()\n);\nalter table public.lib_profiles add column if not exists code text;\n\ncreate or replace function public.lib_gen_code() returns text\nlanguage plpgsql volatile as $$\ndeclare a text := 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; c text; i int;\nbegin\n  loop\n    c := '';\n    for i in 1..6 loop c := c || substr(a, 1 + floor(random()*32)::int, 1); end loop;\n    exit when not exists (select 1 from public.lib_profiles where code = c);\n  end loop;\n  return c;\nend $$;\n\nalter table public.lib_profiles alter column code set default public.lib_gen_code();\nupdate public.lib_profiles set code = public.lib_gen_code() where code is null;\ncreate unique index if not exists lib_profiles_code_u on public.lib_profiles(code);\n\ncreate or replace function public.lib_sync_profile() returns trigger\nlanguage plpgsql security definer set search_path = public as $$\nbegin\n  insert into public.lib_profiles(user_id, email, name, avatar)\n  values (new.id, new.email,\n          coalesce(nullif(new.raw_user_meta_data->>'name',''), split_part(new.email,'@',1)),\n          new.raw_user_meta_data->>'avatar')\n  on conflict (user_id) do update set email = excluded.email;\n  return new;\nend $$;\ndrop trigger if exists lib_sync_profile on auth.users;\ncreate trigger lib_sync_profile after insert or update on auth.users\nfor each row execute function public.lib_sync_profile();\n\ninsert into public.lib_profiles(user_id, email, name)\nselect id, email, coalesce(nullif(raw_user_meta_data->>'name',''), split_part(email,'@',1))\nfrom auth.users on conflict (user_id) do nothing;\n\ncreate table if not exists public.lib_contacts (\n  owner uuid not null references auth.users(id) on delete cascade,\n  contact uuid not null references auth.users(id) on delete cascade,\n  created_at timestamptz default now(),\n  primary key (owner, contact)\n);\ncreate table if not exists public.lib_rooms (\n  id uuid primary key default gen_random_uuid(),\n  owner uuid not null references auth.users(id) on delete cascade,\n  name text, descr text,\n  is_group boolean not null default false,\n  created_at timestamptz default now(),\n  last_at timestamptz default now()\n);\ncreate table if not exists public.lib_room_members (\n  room_id uuid not null references public.lib_rooms(id) on delete cascade,\n  user_id uuid not null references auth.users(id) on delete cascade,\n  last_read timestamptz default now(),\n  joined_at timestamptz default now(),\n  primary key (room_id, user_id)\n);\ncreate table if not exists public.lib_msgs (\n  id uuid primary key default gen_random_uuid(),\n  room_id uuid not null references public.lib_rooms(id) on delete cascade,\n  from_id uuid not null references auth.users(id) on delete cascade,\n  body text, item jsonb,\n  created_at timestamptz default now()\n);\ncreate index if not exists lib_msgs_room_idx on public.lib_msgs(room_id, created_at desc);\ncreate index if not exists lib_members_user_idx on public.lib_room_members(user_id);\n\ncreate or replace function public.lib_in_room(r uuid) returns boolean\nlanguage sql stable security definer set search_path = public as $$\n  select exists (select 1 from public.lib_room_members where room_id = r and user_id = auth.uid())\n$$;\ncreate or replace function public.lib_peer(u uuid) returns boolean\nlanguage sql stable security definer set search_path = public as $$\n  select u = auth.uid()\n    or exists (select 1 from public.lib_contacts where owner = auth.uid() and contact = u)\n    or exists (select 1 from public.lib_room_members a join public.lib_room_members b on a.room_id = b.room_id\n               where a.user_id = auth.uid() and b.user_id = u)\n$$;\n\ncreate or replace function public.lib_touch_room() returns trigger\nlanguage plpgsql security definer set search_path = public as $$\nbegin update public.lib_rooms set last_at = now() where id = new.room_id; return new; end $$;\ndrop trigger if exists lib_touch_room on public.lib_msgs;\ncreate trigger lib_touch_room after insert on public.lib_msgs\nfor each row execute function public.lib_touch_room();\n\nalter table public.lib_profiles enable row level security;\nalter table public.lib_contacts enable row level security;\nalter table public.lib_rooms enable row level security;\nalter table public.lib_room_members enable row level security;\nalter table public.lib_msgs enable row level security;\n\ndrop policy if exists \"lib_profiles_read\" on public.lib_profiles;\ndrop policy if exists \"lib_profiles_peer\" on public.lib_profiles;\ndrop policy if exists \"lib_profiles_upd\" on public.lib_profiles;\ncreate policy \"lib_profiles_peer\" on public.lib_profiles for select to authenticated using (public.lib_peer(user_id));\ncreate policy \"lib_profiles_upd\" on public.lib_profiles for update to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());\nrevoke all on public.lib_profiles from anon, authenticated;\ngrant select (user_id, name, avatar, code, created_at) on public.lib_profiles to authenticated;\ngrant update (name) on public.lib_profiles to authenticated;\n\ndrop policy if exists \"lib_contacts_sel\" on public.lib_contacts;\ncreate policy \"lib_contacts_sel\" on public.lib_contacts for select to authenticated using (owner = auth.uid());\nrevoke all on public.lib_contacts from anon, authenticated;\ngrant select on public.lib_contacts to authenticated;\n\ndrop policy if exists \"lib_rooms_sel\" on public.lib_rooms;\ndrop policy if exists \"lib_rooms_upd\" on public.lib_rooms;\ndrop policy if exists \"lib_rooms_del\" on public.lib_rooms;\ncreate policy \"lib_rooms_sel\" on public.lib_rooms for select to authenticated using (public.lib_in_room(id));\ncreate policy \"lib_rooms_upd\" on public.lib_rooms for update to authenticated using (owner = auth.uid()) with check (owner = auth.uid());\ncreate policy \"lib_rooms_del\" on public.lib_rooms for delete to authenticated using (owner = auth.uid() or (not is_group and public.lib_in_room(id)));\nrevoke all on public.lib_rooms from anon, authenticated;\ngrant select, delete on public.lib_rooms to authenticated;\ngrant update (name, descr) on public.lib_rooms to authenticated;\n\ndrop policy if exists \"lib_mem_sel\" on public.lib_room_members;\ndrop policy if exists \"lib_mem_upd\" on public.lib_room_members;\ndrop policy if exists \"lib_mem_del\" on public.lib_room_members;\ncreate policy \"lib_mem_sel\" on public.lib_room_members for select to authenticated using (public.lib_in_room(room_id));\ncreate policy \"lib_mem_upd\" on public.lib_room_members for update to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());\ncreate policy \"lib_mem_del\" on public.lib_room_members for delete to authenticated using (user_id = auth.uid());\nrevoke all on public.lib_room_members from anon, authenticated;\ngrant select, delete on public.lib_room_members to authenticated;\ngrant update (last_read) on public.lib_room_members to authenticated;\n\ndrop policy if exists \"lib_msgs_sel\" on public.lib_msgs;\ndrop policy if exists \"lib_msgs_ins\" on public.lib_msgs;\ndrop policy if exists \"lib_msgs_del\" on public.lib_msgs;\ncreate policy \"lib_msgs_sel\" on public.lib_msgs for select to authenticated using (public.lib_in_room(room_id));\ncreate policy \"lib_msgs_ins\" on public.lib_msgs for insert to authenticated with check (from_id = auth.uid() and public.lib_in_room(room_id));\ncreate policy \"lib_msgs_del\" on public.lib_msgs for delete to authenticated using (from_id = auth.uid());\nrevoke all on public.lib_msgs from anon, authenticated;\ngrant select, insert, delete on public.lib_msgs to authenticated;\n\ncreate or replace function public.lib_me() returns table(uid uuid, nm text, cd text)\nlanguage plpgsql security definer set search_path = public as $$\nbegin\n  if auth.uid() is null then raise exception 'auth'; end if;\n  insert into public.lib_profiles(user_id, email, name)\n  select u.id, u.email, coalesce(nullif(u.raw_user_meta_data->>'name',''), split_part(u.email,'@',1))\n  from auth.users u where u.id = auth.uid() on conflict (user_id) do nothing;\n  update public.lib_profiles p set code = public.lib_gen_code() where p.user_id = auth.uid() and p.code is null;\n  return query select p.user_id, p.name, p.code from public.lib_profiles p where p.user_id = auth.uid();\nend $$;\n\ncreate or replace function public.lib_new_code() returns text\nlanguage plpgsql security definer set search_path = public as $$\ndeclare c text;\nbegin\n  if auth.uid() is null then raise exception 'auth'; end if;\n  c := public.lib_gen_code();\n  update public.lib_profiles set code = c where user_id = auth.uid();\n  return c;\nend $$;\n\ncreate or replace function public.lib_add_contact(p_code text) returns table(uid uuid, nm text, cd text)\nlanguage plpgsql security definer set search_path = public as $$\ndeclare t uuid; c text := upper(regexp_replace(coalesce(p_code,''), '[^A-Za-z0-9]', '', 'g'));\nbegin\n  if auth.uid() is null then raise exception 'auth'; end if;\n  select p.user_id into t from public.lib_profiles p where p.code = c;\n  if t is null then raise exception 'not_found'; end if;\n  if t = auth.uid() then raise exception 'self'; end if;\n  insert into public.lib_contacts(owner, contact) values (auth.uid(), t), (t, auth.uid()) on conflict do nothing;\n  return query select p.user_id, p.name, p.code from public.lib_profiles p where p.user_id = t;\nend $$;\n\ncreate or replace function public.lib_remove_contact(p_user uuid) returns void\nlanguage plpgsql security definer set search_path = public as $$\nbegin\n  if auth.uid() is null then raise exception 'auth'; end if;\n  delete from public.lib_contacts where (owner = auth.uid() and contact = p_user) or (owner = p_user and contact = auth.uid());\n  delete from public.lib_rooms r where not r.is_group\n    and exists (select 1 from public.lib_room_members a where a.room_id = r.id and a.user_id = auth.uid())\n    and exists (select 1 from public.lib_room_members b where b.room_id = r.id and b.user_id = p_user);\nend $$;\n\ncreate or replace function public.lib_make_room(p_name text, p_descr text, p_members uuid[], p_group boolean) returns uuid\nlanguage plpgsql security definer set search_path = public as $$\ndeclare me uuid := auth.uid(); r uuid; m uuid; n int;\nbegin\n  if me is null then raise exception 'auth'; end if;\n  p_members := array(select distinct x from unnest(p_members) x where x <> me);\n  n := coalesce(array_length(p_members, 1), 0);\n  if n = 0 then raise exception 'empty'; end if;\n  if n > 50 then raise exception 'big'; end if;\n  foreach m in array p_members loop\n    if not exists (select 1 from public.lib_contacts where owner = me and contact = m) then raise exception 'not_contact'; end if;\n  end loop;\n  if not p_group and n = 1 then\n    select rm.room_id into r from public.lib_room_members rm\n      join public.lib_rooms ro on ro.id = rm.room_id and not ro.is_group\n      where rm.user_id = me\n        and exists (select 1 from public.lib_room_members x where x.room_id = rm.room_id and x.user_id = p_members[1])\n      limit 1;\n    if r is not null then return r; end if;\n  end if;\n  insert into public.lib_rooms(owner, name, descr, is_group)\n  values (me, nullif(trim(p_name), ''), nullif(trim(p_descr), ''), p_group or n > 1) returning id into r;\n  insert into public.lib_room_members(room_id, user_id) values (r, me);\n  insert into public.lib_room_members(room_id, user_id) select r, x from unnest(p_members) x;\n  return r;\nend $$;\n\ncreate or replace function public.lib_add_member(p_room uuid, p_members uuid[]) returns void\nlanguage plpgsql security definer set search_path = public as $$\ndeclare me uuid := auth.uid(); m uuid;\nbegin\n  if me is null then raise exception 'auth'; end if;\n  if not exists (select 1 from public.lib_rooms where id = p_room and owner = me and is_group) then raise exception 'denied'; end if;\n  foreach m in array p_members loop\n    if not exists (select 1 from public.lib_contacts where owner = me and contact = m) then raise exception 'not_contact'; end if;\n    insert into public.lib_room_members(room_id, user_id) values (p_room, m) on conflict do nothing;\n  end loop;\nend $$;\n\nrevoke all on function public.lib_me() from public, anon;\nrevoke all on function public.lib_new_code() from public, anon;\nrevoke all on function public.lib_add_contact(text) from public, anon;\nrevoke all on function public.lib_remove_contact(uuid) from public, anon;\nrevoke all on function public.lib_make_room(text, text, uuid[], boolean) from public, anon;\nrevoke all on function public.lib_add_member(uuid, uuid[]) from public, anon;\ngrant execute on function public.lib_me() to authenticated;\ngrant execute on function public.lib_new_code() to authenticated;\ngrant execute on function public.lib_add_contact(text) to authenticated;\ngrant execute on function public.lib_remove_contact(uuid) to authenticated;\ngrant execute on function public.lib_make_room(text, text, uuid[], boolean) to authenticated;\ngrant execute on function public.lib_add_member(uuid, uuid[]) to authenticated;\ngrant execute on function public.lib_in_room(uuid) to authenticated;\ngrant execute on function public.lib_peer(uuid) to authenticated;\n";
+const msMissing=e=>/42P01|42883|PGRST20[2345]|does not exist|schema cache|relation|function/i.test((e&&(e.code+' '+e.message))||'');
 const msMe=()=>window.ACCT&&ACCT.on&&ACCT.user?ACCT.user.id:null;
-const msName=id=>{const p=MS.ppl.find(x=>x.user_id===id);return p?(p.name||p.email||'مستخدم'):'مستخدم'};
-const msUnread=()=>{const me=msMe();return me?MS.rows.filter(r=>r.to_id===me&&r.status==='new').length:0};
+const msIc=(d,s)=>'<svg viewBox="0 0 24 24" width="'+(s||22)+'" height="'+(s||22)+'" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>';
+const MI={
+pen:'<path d="M4 20l4-1 10.5-10.5a2.1 2.1 0 00-3-3L5 16l-1 4z"/><path d="M14 7l3 3"/>',
+bin:'<path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12M10 11v5M14 11v5"/>',
+img:'<rect x="4.5" y="3.5" width="15" height="17" rx="4"/><circle cx="9.5" cy="9.5" r="1.5"/><path d="M5 17l4.5-4 3 2.5 2.5-2.5 4 3.5"/>',
+lines:'<path d="M5 8h14M5 12h10M5 16h7"/>',
+plus:'<path d="M12 5v14M5 12h14"/>',
+fwd:'<path d="M15 6l-6 6 6 6"/>',
+back:'<path d="M9 6l6 6-6 6"/>',
+qr:'<rect x="4" y="4" width="6" height="6" rx="1.4"/><rect x="14" y="4" width="6" height="6" rx="1.4"/><rect x="4" y="14" width="6" height="6" rx="1.4"/><path d="M14 14h2.5v2.5M20 14v.01M14 20h.01M17 20h3v-3"/>',
+inbox:'<path d="M4.5 13l2.2-7a1.5 1.5 0 011.4-1h7.8a1.5 1.5 0 011.4 1l2.2 7v4.5a2 2 0 01-2 2h-11a2 2 0 01-2-2z"/><path d="M4.5 13h4l1 2.2h5l1-2.2h4"/>',
+chat:'<path d="M6.5 4h11A2.5 2.5 0 0120 6.5v7a2.5 2.5 0 01-2.5 2.5H11l-4.5 3.5V16A2.5 2.5 0 014 13.5v-7A2.5 2.5 0 016.5 4z"/>',
+people:'<circle cx="9" cy="9" r="3"/><path d="M3.5 19a5.5 5.5 0 0111 0M16 6.5a3 3 0 010 5.5M17.5 14.5A5.5 5.5 0 0120.5 19"/>',
+user:'<circle cx="12" cy="8.5" r="3.5"/><path d="M5 20a7 7 0 0114 0"/>',
+dots:'<circle cx="12" cy="5.5" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="12" cy="18.5" r="1.4"/>',
+search:'<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/>',
+up:'<path d="M12 19V6M6.5 11.5L12 6l5.5 5.5"/>',
+lock:'<rect x="5.5" y="11" width="13" height="9" rx="2.5"/><path d="M8.5 11V8.2a3.5 3.5 0 016.8-1.2"/>',
+key:'<circle cx="8" cy="12" r="3.5"/><path d="M11.5 12H20M17 12v3M20 12v2.5"/>',
+lib:'<path d="M5 5h4v14H5zM11 5h4v14h-4zM17.2 6.2l3 .8-3.2 12"/>',
+x:'<path d="M6 6l12 12M18 6L6 18"/>',
+check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+copy:'<rect x="8" y="8" width="11" height="11" rx="3"/><path d="M5 15V7a2 2 0 012-2h8"/>',
+share:'<path d="M12 15V4M7.5 8.5L12 4l4.5 4.5M5 13v5a2 2 0 002 2h10a2 2 0 002-2v-5"/>'
+};
+const I=(k,s)=>msIc(MI[k],s);
+const msInit=s=>[...(String(s||'?').trim()||'?')][0].toUpperCase();
+const msFmt=c=>c?String(c).slice(0,3)+'-'+String(c).slice(3):'';
+const msNm=id=>id===msMe()?'أنت':((MS.ppl[id]&&MS.ppl[id].name)||'مستخدم');
+const msAv=(id,sz)=>{const n=(MS.ppl[id]&&MS.ppl[id].name)||(id===msMe()&&MS.me&&MS.me.name)||'?';return '<span class="msa" style="--h:'+hue(n)+';--s:'+(sz||64)+'px">'+esc(msInit(n))+'</span>'};
+const msMembers=r=>MS.mem.filter(m=>m.room_id===r.id).map(m=>m.user_id);
+const msOther=r=>msMembers(r).find(u=>u!==msMe());
+function msTitle(r){
+  if(r.is_group){if(r.name)return r.name;const n=msMembers(r).filter(u=>u!==msMe()).map(msNm);return n.length?n.slice(0,3).join('، ')+(n.length>3?'…':''):'قروب'}
+  return msNm(msOther(r));
+}
+const msRoomMsgs=id=>MS.msgs.filter(m=>m.room_id===id);
+const msRead=id=>{const m=MS.mem.find(x=>x.room_id===id&&x.user_id===msMe());return m&&m.last_read?Date.parse(m.last_read):0};
+const msRoomUn=r=>{const me=msMe(),t=msRead(r.id);return msRoomMsgs(r.id).filter(m=>m.from_id!==me&&Date.parse(m.created_at)>t).length};
+const msUnread=()=>MS.ok?MS.rooms.reduce((a,r)=>a+msRoomUn(r),0):0;
 function msBadge(){const b=document.querySelector('.nv[data-nav="msg"]');if(!b)return;const o=b.querySelector('.ubd');if(o)o.remove();const n=msUnread();if(n){const i=document.createElement('i');i.className='ubd';i.textContent=n>9?'9+':String(n);b.append(i)}}
 function msAfter(){try{msBadge()}catch(_){}}
+const msPrev=r=>{const l=msRoomMsgs(r.id).slice(-1)[0];if(!l)return 'ابدأ المحادثة';const who=l.from_id===msMe()?'أنت: ':(r.is_group?msNm(l.from_id)+': ':'');return who+(l.body||(l.item?'🔗 '+(l.item.name||'رابط'):''))};
+
 async function msLoad(){
   const A=window.ACCT;if(MS.busy||!A||!A.on||!A.sb||!A.user)return;MS.busy=1;MS.err='';
   try{
-    const uid=A.user.id;
-    const r=await A.sb.from('lib_shares').select('*').or('from_id.eq.'+uid+',to_id.eq.'+uid).order('created_at',{ascending:false}).limit(150);
-    if(r.error){if(msMissing(r.error))MS.ok=false;else throw r.error}
-    else{MS.ok=true;MS.rows=r.data||[]}
-    if(MS.ok){const p=await A.sb.from('lib_profiles').select('user_id,email,name');if(p.error){if(msMissing(p.error))MS.ok=false;else throw p.error}else MS.ppl=p.data||[]}
+    const sb=A.sb,me=await sb.rpc('lib_me');
+    if(me.error){if(msMissing(me.error)){MS.ok=false}else throw me.error}
+    else{
+      const m=Array.isArray(me.data)?me.data[0]:me.data;MS.me=m?{id:m.uid,name:m.nm,code:m.cd}:null;
+      const R=await Promise.all([sb.from('lib_contacts').select('contact'),sb.from('lib_profiles').select('user_id,name,code'),sb.from('lib_rooms').select('*').order('last_at',{ascending:false}).limit(100),sb.from('lib_room_members').select('room_id,user_id,last_read'),sb.from('lib_msgs').select('*').order('created_at',{ascending:false}).limit(300)]);
+      for(const x of R){if(x.error){if(msMissing(x.error)){MS.ok=false;throw x.error}throw x.error}}
+      MS.ok=true;MS.con=new Set((R[0].data||[]).map(x=>x.contact));MS.ppl={};(R[1].data||[]).forEach(x=>MS.ppl[x.user_id]=x);
+      MS.rooms=R[2].data||[];MS.mem=R[3].data||[];
+      const ids=new Set(MS.rooms.map(r=>r.id)),map=new Map(MS.msgs.filter(x=>ids.has(x.room_id)).map(x=>[x.id,x]));
+      (R[4].data||[]).forEach(x=>{if(ids.has(x.room_id))map.set(x.id,x)});
+      MS.msgs=[...map.values()].sort((a,b)=>a.created_at<b.created_at?-1:a.created_at>b.created_at?1:0);
+      if(MS.room&&!ids.has(MS.room))MS.room=null;
+    }
     MS.t=Date.now();
-  }catch(e){MS.err=(e&&e.message)||'تعذر التحميل';MS.t=Date.now()}
-  finally{MS.busy=0;msBadge();if(nav==='msg')render()}
+  }catch(e){if(MS.ok!==false)MS.err=(e&&e.message)||'تعذر التحميل';MS.t=Date.now()}
+  finally{MS.busy=0;try{msBadge()}catch(_){}try{msRefresh()}catch(_){}}
 }
-setInterval(()=>{if(document.hidden||MS.ok===false)return;msLoad()},45000);
+setInterval(()=>{if(document.hidden||MS.ok===false)return;MS.tick++;if(nav==='msg'||MS.tick%3===0)msLoad()},15000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&MS.ok!==false)msLoad()});
 setTimeout(()=>msLoad(),2500);
-const msInit=s=>[...(s||'?')][0].toUpperCase();
+
 function msSetup(){
-  return '<div class="msu"><h2>تفعيل الرسائل (مرة وحدة)</h2><p>الرسائل تحتاج جدولين في قاعدة بياناتك. ما تحتاج تعرف برمجة، فقط:</p><ol><li>اضغط «نسخ الكود».</li><li>اضغط «فتح Supabase»، والصق الكود في المربع، واضغط <b>Run</b>.</li><li>ارجع هنا واضغط «تحقق».</li></ol><div class="pills"><button class="b pri" data-ms="copysql">نسخ الكود</button><a class="b" href="https://supabase.com/dashboard/project/vqecqpgounmgsuhygtxv/sql/new" target="_blank" rel="noopener noreferrer">فتح Supabase</a><button class="b" data-ms="recheck">تحقق</button></div><textarea readonly rows="6" dir="ltr" aria-label="كود التفعيل">'+esc(MSQL)+'</textarea></div>';
+  return '<div class="msu"><h2>تفعيل الرسائل الخاصة (مرة وحدة)</h2><p>الرسائل صارت خاصة: كل شخص له كود، وما أحد يشوفك إلا اللي يعرف كودك. تحتاج تحديث بسيط في قاعدة بياناتك:</p><ol><li>اضغط «نسخ الكود».</li><li>اضغط «فتح Supabase»، والصق الكود في المربع، واضغط <b>Run</b>.</li><li>ارجع هنا واضغط «تحقق».</li></ol><div class="pills"><button class="b pri" data-ms="copysql">نسخ الكود</button><a class="b" href="https://supabase.com/dashboard/project/vqecqpgounmgsuhygtxv/sql/new" target="_blank" rel="noopener noreferrer">فتح Supabase</a><button class="b" data-ms="recheck">تحقق</button></div><textarea readonly rows="6" dir="ltr" aria-label="كود التفعيل">'+esc(MSQL)+'</textarea></div>';
 }
-function msCard(r,me){
-  const inb=r.to_id===me,who=msName(inb?r.from_id:r.to_id),it=r.item||{},tm=Date.parse(r.created_at)||0,L=ok(it.link);
-  const st=inb?(r.status==='added'?'<span class="msst ok">✓ أضفتها</span>':r.status==='ignored'?'<span class="msst">تجاهلتها</span>':'<span class="msst new">جديدة</span>'):(r.status==='added'?'<span class="msst ok">✓ أضافها</span>':r.status==='ignored'?'<span class="msst">تجاهلها</span>':'<span class="msst">وصلت، بانتظار الإضافة</span>');
-  const act=inb&&r.status==='new'?'<button class="b pri" data-ms="add" data-mid="'+esc(r.id)+'">إضافة لمكتبتي</button><button class="b" data-ms="ign" data-mid="'+esc(r.id)+'">تجاهل</button>':(L?'<a class="b" href="'+esc(it.link)+'" target="_blank" rel="noopener noreferrer">فتح الرابط</a>':'')+'<button class="b mdn" data-ms="del" data-mid="'+esc(r.id)+'">حذف</button>';
-  return '<article class="msc'+(inb&&r.status==='new'?' nw':'')+'"><div class="msa" style="--h:'+hue(who)+'">'+esc(msInit(who))+'</div><div class="msm"><div class="msh2"><b>'+(inb?'من ':'إلى ')+esc(who)+'</b><span>'+(tm?rel(tm):'')+'</span>'+st+'</div><div class="msi"><b dir="auto">'+esc(it.name||'بدون اسم')+'</b>'+(it.type?'<i style="--h:'+hue(it.type)+'">'+esc(it.type)+'</i>':'')+'</div>'+(L?'<a class="msl" href="'+esc(it.link)+'" target="_blank" rel="noopener noreferrer" dir="ltr">'+esc(host(it.link)||it.link)+'</a>':'')+(r.note?'<p class="msn" dir="auto">'+esc(r.note)+'</p>':'')+'<div class="msx">'+act+'</div></div></article>';
+
+/* ---------- الصفحة الرئيسية ---------- */
+function msChips(){
+  const rs=MS.rooms.slice(0,6);
+  return '<button class="mschip qr" type="button" data-ms="code" aria-label="كودي">'+I('qr',24)+'</button>'+rs.map(r=>'<button class="mschip" type="button" data-room="'+esc(r.id)+'"><span>أنا</span>'+I('fwd',18)+'<b>'+esc(msTitle(r))+'</b></button>').join('');
+}
+function msList(){
+  let rs=MS.rooms.slice();
+  if(MS.flt==='grp')rs=rs.filter(r=>r.is_group);else if(MS.flt==='dm')rs=rs.filter(r=>!r.is_group);else if(MS.flt==='unread')rs=rs.filter(r=>msRoomUn(r)>0);
+  const q=MS.q.trim().toLowerCase();if(q)rs=rs.filter(r=>(msTitle(r)+' '+msPrev(r)).toLowerCase().includes(q));
+  if(!rs.length)return '<p class="msempty">'+(MS.rooms.length?'ما فيه نتائج.':'ما عندك محادثات للحين. أضف صديقك بكوده وابدأ.')+'</p>';
+  return rs.map(r=>{
+    const un=msRoomUn(r),l=msRoomMsgs(r.id).slice(-1)[0],tm=l?Date.parse(l.created_at):Date.parse(r.created_at);
+    return '<button class="msrow" type="button" data-room="'+esc(r.id)+'"><span class="msri">'+I(r.is_group?'people':'user',26)+'</span><span class="msrt"><b>'+esc(msTitle(r))+'</b><small dir="auto">'+esc(msPrev(r))+'</small></span><span class="msrm"><time>'+(tm?rel(tm):'')+'</time>'+(un?'<i class="msun">'+un+'</i>':'')+'</span></button>';
+  }).join('');
+}
+function msHome(){
+  const un=msUnread(),cs=[...MS.con].filter(id=>MS.ppl[id]);
+  const F=[['all','المحادثات','chat'],['grp','القروبات','people'],['dm','الأشخاص','user']];
+  return '<div class="mshd"><span class="msbtn ghost"></span><h1>الرسائل</h1><button class="msbtn" type="button" data-ms="code" aria-label="المزيد">'+I('dots',20)+'</button></div>'
+  +'<div class="msh3"><h2>الأخيرة</h2><button class="msadd" type="button" data-ms="new">+ إضافة</button></div>'
+  +'<div class="mschips" id="mschips">'+msChips()+'</div>'
+  +'<div class="mscard msfind"><form data-msform="find" class="msfield">'+I('key',22)+'<input id="ms-code" placeholder="كود صديقك…" maxlength="8" autocapitalize="characters" autocomplete="off" spellcheck="false" dir="ltr" aria-label="كود صديقك"><button class="msgo" type="submit" aria-label="إضافة">'+I('fwd',22)+'</button></form>'
+  +(MS.codeErr?'<p class="mserr">'+esc(MS.codeErr)+'</p>':'')
+  +'<div class="msppl">'+cs.map(id=>'<button type="button" class="msper" data-msc="'+esc(id)+'">'+msAv(id,64)+'<b>'+esc(msNm(id))+'</b></button>').join('')+'<button type="button" class="msplus" data-ms="new" aria-label="إضافة">'+I('plus',22)+'</button></div></div>'
+  +'<div class="mstiles"><button type="button" class="mstile" data-ms="funr"><span class="msico">'+I('inbox',24)+(un?'<i class="msdot"></i>':'')+'</span><b>الوارد</b></button><button type="button" class="mstile" data-ms="newg"><span class="msico">'+I('people',24)+'</span><b>قروب جديد</b></button><button type="button" class="mstile" data-ms="code"><svg class="msring" viewBox="0 0 48 48" width="62" height="62" aria-hidden="true"><circle cx="24" cy="24" r="19" fill="none" stroke="currentColor" stroke-width="5" opacity=".18"/><path d="M24 5a19 19 0 0116.4 9.5" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" opacity=".55"/></svg><b>كودي</b></button></div>'
+  +'<div class="msh3 b"><h2>'+(MS.flt==='unread'?'غير المقروءة':'المحادثات')+'</h2>'+(MS.flt==='unread'?'<button class="msadd" type="button" data-ms="fall">الكل</button>':'')+'</div>'
+  +(MS.srch?'<div class="msfield sq">'+I('search',20)+'<input id="ms-sq" type="search" placeholder="ابحث في المحادثات" value="'+esc(MS.q)+'" autocomplete="off"></div>':'')
+  +'<div class="mscard mslist" id="mslist">'+msList()+'</div>'
+  +'<nav class="msnav" aria-label="تصفية"><div class="msnp">'+F.map(f=>'<button type="button" class="msnb'+(MS.flt===f[0]?' on':'')+'" data-flt="'+f[0]+'">'+I(f[2],24)+'<span>'+f[1]+'</span></button>').join('')+'</div><button type="button" class="mssr'+(MS.srch?' on':'')+'" data-ms="srch" aria-label="بحث">'+I('search',24)+'</button></nav>';
+}
+
+/* ---------- المحادثة ---------- */
+function msItemCard(m,mine){
+  const it=m.item;if(!it)return '';const L=ok(it.link),has=msHas(m);
+  return '<div class="msit2"><b dir="auto">'+esc(it.name||'بدون اسم')+'</b>'+(it.type?'<span class="msty" style="--h:'+hue(it.type)+'">'+esc(it.type)+'</span>':'')+(L?'<a href="'+esc(it.link)+'" target="_blank" rel="noopener noreferrer" dir="ltr">'+esc(host(it.link)||it.link)+'</a>':'')+(mine?'':(has?'<span class="msok">'+I('check',16)+' في مكتبتك</span>':'<button type="button" data-ms="addi" data-mid="'+esc(m.id)+'">إضافة لمكتبتي</button>'))+'</div>';
+}
+function msFeedHtml(){
+  const r=MS.rooms.find(x=>x.id===MS.room);if(!r)return '';
+  const L=msRoomMsgs(r.id),me=msMe();
+  if(!L.length)return '<p class="msempty">ما فيه رسائل. اكتب أول رسالة، أو أرسل عنصر من مكتبتك.</p>';
+  return L.map(m=>{const mine=m.from_id===me,t=new Date(m.created_at).toLocaleTimeString('ar-SA',{hour:'2-digit',minute:'2-digit'});
+    return '<div class="msb2 '+(mine?'me':'th')+'">'+(!mine&&r.is_group?'<small class="msw0">'+esc(msNm(m.from_id))+'</small>':'')+'<div class="msbu">'+msItemCard(m,mine)+(m.body?'<p dir="auto">'+esc(m.body)+'</p>':'')+'</div><time>'+esc(t)+'</time></div>'}).join('');
+}
+function msDraftHtml(){return MS.draft?'<div class="msdr"><span>'+I('lib',18)+'<b dir="auto">'+esc(MS.draft.name)+'</b></span><button type="button" data-ms="cdr" aria-label="إزالة">'+I('x',16)+'</button></div>':''}
+function msChat(){
+  const r=MS.rooms.find(x=>x.id===MS.room);if(!r)return '';
+  const sub=r.is_group?msMembers(r).length+' أعضاء':'محادثة خاصة';
+  return '<div class="mshd"><button class="msbtn" type="button" data-ms="back" aria-label="رجوع">'+I('back',20)+'</button><div class="msttl"><h1>'+esc(msTitle(r))+'</h1><small>'+sub+'</small></div><button class="msbtn" type="button" data-ms="info" aria-label="التفاصيل">'+I('dots',20)+'</button></div>'
+  +'<div class="msfeed" id="msfeed">'+msFeedHtml()+'</div>'
+  +'<div class="mscomp"><div id="msdr">'+msDraftHtml()+'</div><div class="mscf"><button type="button" class="msatt" data-ms="att" aria-label="إرفاق من مكتبتي">'+I('plus',22)+'</button><textarea id="ms-tx" rows="1" placeholder="اكتب رسالة" dir="auto" maxlength="1000"></textarea><button type="button" class="mssend" data-ms="sendm" aria-label="إرسال">'+I('up',22)+'</button></div></div>';
+}
+function msFeedPaint(){
+  const f=document.getElementById('msfeed');if(!f)return;
+  const near=f.scrollHeight-f.scrollTop-f.clientHeight<120||!f.dataset.p;
+  const h=msFeedHtml();if(f.dataset.h!==h){f.innerHTML=h;f.dataset.h=h}
+  f.dataset.p='1';if(near){const sc=f.closest('main')||document.scrollingElement;requestAnimationFrame(()=>{const c=document.querySelector('.mscomp');if(c)c.scrollIntoView({block:'end'})})}
 }
 function msPage(){
   const A=window.ACCT;
   if(!A||!A.on||!A.sb)return '<div class="empty"><h2>سجّل دخولك</h2><p>الرسائل تحتاج حساب عشان توصل للناس.</p></div>';
   if(MS.ok===false)return msSetup();
   if(!MS.t&&!MS.busy)msLoad();
-  const me=A.user.id,inb=MS.tab==='in',list=MS.rows.filter(r=>inb?r.to_id===me:r.from_id===me),nn=msUnread();
-  const head='<div class="msbar"><div class="tabs mst"><button class="tab'+(inb?' on':'')+'" type="button" data-ms="tin">الوارد'+(nn?' <b>'+nn+'</b>':'')+'</button><button class="tab'+(inb?'':' on')+'" type="button" data-ms="tout">المرسل</button></div><span class="sp"></span>'+(inb&&nn>1?'<button class="b" data-ms="all">إضافة الكل ('+nn+')</button>':'')+'<button class="b pri" data-ms="new">+ رسالة جديدة</button></div>';
-  if(!MS.t)return head+'<div class="card sk"></div>';
-  if(MS.err&&!MS.rows.length)return head+'<div class="empty"><h2>تعذر التحميل</h2><p>'+esc(MS.err)+'</p></div>';
-  return head+(list.length?'<div class="msl2">'+list.map(r=>msCard(r,me)).join('')+'</div>':'<div class="empty"><h2>'+(inb?'ما وصلك شي للحين':'ما أرسلت شي للحين')+'</h2><p>'+(inb?'أي رابط يرسله لك أحد بيظهر هنا، وتضغط «إضافة لمكتبتي» وينضاف.':'اضغط «رسالة جديدة» أو «إرسال لصديق» من أي عنصر.')+'</p></div>');
+  return '<div id="msroot" class="msv">'+msInner()+'</div>';
 }
-async function msAdd(r,quiet){
-  const d=r.item||{},dup=ok(d.link)&&items.find(i=>i.link===d.link);
-  if(!dup){
-    const done=await put(nid(),{name:String(d.name||host(d.link)||'بدون اسم').slice(0,120),type:String(d.type||'أخرى').slice(0,30),link:ok(d.link)?d.link:'',file:'',tags:Array.isArray(d.tags)?d.tags.slice(0,10).map(String):[],notes:String(d.notes||'').slice(0,500),ts:Date.now(),fav:false,opens:0},true);
-    if(!done)return false;
-  }
-  const u=await ACCT.sb.from('lib_shares').update({status:'added',added_at:new Date().toISOString()}).eq('id',r.id);
-  if(u.error){toast('انضاف، لكن تعذر تحديث الحالة');return true}
-  r.status='added';if(!quiet)toast(dup?'هذا الرابط موجود عندك من قبل':'انضاف لمكتبتك');return true;
+function msInner(){
+  if(!MS.t)return '<div class="mshd"><span class="msbtn ghost"></span><h1>الرسائل</h1><span class="msbtn ghost"></span></div><div class="card sk"></div>';
+  if(MS.err&&!MS.rooms.length&&!MS.me)return '<div class="empty"><h2>تعذر التحميل</h2><p>'+esc(MS.err)+'</p></div>';
+  return MS.room?msChat():msHome();
 }
-async function msSetStatus(r,s){const u=await ACCT.sb.from('lib_shares').update({status:s}).eq('id',r.id);if(u.error)return toast('تعذر التحديث');r.status=s;render()}
-function msOpen(it){
+function msRefresh(){
+  if(nav!=='msg')return;const r=document.getElementById('msroot');
+  if(!r){render();return}
+  if(MS.ok===false){render();return}
+  if(MS.room){if(!r.querySelector('#msfeed'))r.innerHTML=msInner();else{const h=r.querySelector('.msttl h1'),rm=MS.rooms.find(x=>x.id===MS.room);if(rm&&h)h.textContent=msTitle(rm)}msFeedPaint();return}
+  const a=document.activeElement;if(a&&r.contains(a)&&a.tagName==='INPUT')return;
+  r.innerHTML=msInner();
+}
+
+/* ---------- إجراءات ---------- */
+const msAddedKey='ms_added';
+const msAdded=()=>{try{return new Set(JSON.parse(localStorage.getItem(msAddedKey)||'[]'))}catch(_){return new Set()}};
+const msHas=m=>{const it=m.item||{};return msAdded().has(m.id)||(ok(it.link)&&items.some(i=>i.link===it.link))};
+async function msAddItem(m){
+  const d=m.item||{},dup=ok(d.link)&&items.find(i=>i.link===d.link);
+  if(!dup){const done=await put(nid(),{name:String(d.name||host(d.link)||'بدون اسم').slice(0,120),type:String(d.type||'أخرى').slice(0,30),link:ok(d.link)?d.link:'',file:'',tags:Array.isArray(d.tags)?d.tags.slice(0,10).map(String):[],notes:String(d.notes||'').slice(0,500),ts:Date.now(),fav:false,opens:0},true);if(!done)return false}
+  try{const s=msAdded();s.add(m.id);localStorage.setItem(msAddedKey,JSON.stringify([...s].slice(-500)))}catch(_){}
+  toast(dup?'هذا الرابط موجود عندك من قبل':'انضاف لمكتبتك');return true;
+}
+function msErr(e){
+  const t=String((e&&e.message)||e||'');
+  if(/not_found/.test(t))return 'ما لقيت أحد بهالكود. تأكد منه.';
+  if(/self/.test(t))return 'هذا كودك أنت 🙂';
+  if(/not_contact/.test(t))return 'لازم تضيف الشخص بكوده أول.';
+  if(/denied/.test(t))return 'ما عندك صلاحية.';
+  if(msMissing(e))return 'الرسائل غير مفعّلة بعد. افتح قسم الرسائل واتبع خطوات التفعيل.';
+  return 'تعذر: '+t;
+}
+async function msFind(code){
+  const c=String(code||'').replace(/[^A-Za-z0-9]/g,'').toUpperCase();
+  if(c.length<4){MS.codeErr='اكتب الكود كامل';return null}
+  const r=await ACCT.sb.rpc('lib_add_contact',{p_code:c});
+  if(r.error){MS.codeErr=msErr(r.error);return null}
+  const p=Array.isArray(r.data)?r.data[0]:r.data;if(!p){MS.codeErr='ما لقيت أحد بهالكود';return null}
+  MS.codeErr='';MS.con.add(p.uid);MS.ppl[p.uid]={user_id:p.uid,name:p.nm,code:p.cd};toast('تمت إضافة '+(p.nm||'صديقك'));return p.uid;
+}
+async function msOpenRoom(id){
+  MS.room=id;MS.draft=null;if(nav!=='msg'){const b=document.querySelector('.nv[data-nav="msg"]');if(b)b.click()}
+  render();
+  const me=msMe(),now=new Date().toISOString(),m=MS.mem.find(x=>x.room_id===id&&x.user_id===me);if(m)m.last_read=now;msBadge();
+  try{await ACCT.sb.from('lib_room_members').update({last_read:now}).eq('room_id',id).eq('user_id',me)}catch(_){}
+  try{const g=await ACCT.sb.from('lib_msgs').select('*').eq('room_id',id).order('created_at',{ascending:false}).limit(200);if(!g.error){const map=new Map(MS.msgs.map(x=>[x.id,x]));g.data.forEach(x=>map.set(x.id,x));MS.msgs=[...map.values()].sort((a,b)=>a.created_at<b.created_at?-1:1);msFeedPaint()}}catch(_){}
+}
+async function msSendMsg(){
+  const tx=document.getElementById('ms-tx'),body=(tx&&tx.value||'').trim().slice(0,1000),it=MS.draft;
+  if(!body&&!it)return;const me=msMe(),btn=document.querySelector('.mssend');if(btn)btn.disabled=true;
+  try{
+    const row={room_id:MS.room,from_id:me,body:body||null,item:it?{name:String(it.name).slice(0,120),type:String(it.type||'').slice(0,30),link:it.link||'',notes:String(it.notes||'').slice(0,500),tags:(it.tags||[]).slice(0,10)}:null};
+    const r=await ACCT.sb.from('lib_msgs').insert(row).select().single();if(r.error)throw r.error;
+    MS.msgs.push(r.data);MS.draft=null;if(tx){tx.value='';tx.style.height=''}
+    const d=document.getElementById('msdr');if(d)d.innerHTML='';msFeedPaint();
+    const rm=MS.rooms.find(x=>x.id===MS.room);if(rm)rm.last_at=r.data.created_at;
+  }catch(e){toast(msErr(e))}
+  finally{if(btn)btn.disabled=false}
+}
+
+/* ---------- النوافذ السفلية ---------- */
+const msW=()=>document.getElementById('ms-w');
+function msShow(h,k){MS.sheet=k;msW().innerHTML=h;const d=document.getElementById('ms-d');if(!d.open)d.showModal()}
+function msClose(){const d=document.getElementById('ms-d');if(d.open)d.close();MS.sheet='';MS.c=null}
+function msSync(){const c=MS.c;if(!c)return;const a=document.getElementById('ms-cn'),b=document.getElementById('ms-cd'),t=document.getElementById('ms-ct');if(a)c.name=a.value;if(b)c.descr=b.value;if(t)c.body=t.value}
+const msHd=(l,t,s,r)=>'<div class="msgrab"><i></i></div><div class="msh0">'+l+'<div class="msttl"><h2>'+t+'</h2><small>'+s+'</small></div>'+r+'</div>';
+const msBtn=(k,i,l)=>'<button type="button" class="msbtn" data-ms="'+k+'" aria-label="'+l+'">'+I(i,22)+'</button>';
+
+function msOpen(it,pre,grp){
   const me=msMe();if(!me){toast('سجّل دخولك أول');return}
-  if(MS.ok===false||MS.ok===undefined&&!MS.t){const b=document.querySelector('.nv[data-nav="msg"]');if(b)b.click();if(MS.ok===false)return}
-  MS.sel=new Set();MS.manual=false;MS.item=it?{name:it.name,type:it.type,link:it.link||'',notes:it.notes||'',tags:it.tags||[]}:null;
-  $('#ms-pq').value='';$('#ms-iq').value='';$('#ms-nt').value='';$('#ms-mn').value='';$('#ms-ml').value='';
-  $('#ms-er').textContent='';const d=$('#ms-d');if(!d.open)d.showModal();
-  msDraw();if(!MS.ppl.length)msLoad().then(msDraw);
+  if(MS.ok===false){const b=document.querySelector('.nv[data-nav="msg"]');if(b)b.click();return}
+  const cs=[...MS.con].filter(id=>MS.ppl[id]);
+  MS.c={sel:new Set(pre||[]),name:'',descr:'',group:!!grp,gSet:!!grp,item:it?{name:it.name,type:it.type,link:it.link||'',notes:it.notes||'',tags:it.tags||[]}:null,body:'',pick:!(pre&&pre.length)&&cs.length>0,panel:it?'':'',iq:'',cerr:'',err:''};
+  if(!MS.t)msLoad().then(()=>{if(MS.c)msPaintC()});
+  msPaintC();
 }
-function msDraw(){
-  const me=msMe(),q=($('#ms-pq').value||'').trim().toLowerCase();
-  const pl=MS.ppl.filter(p=>p.user_id!==me&&(!q||((p.name||'')+' '+(p.email||'')).toLowerCase().includes(q)));
-  $('#ms-pl').innerHTML=pl.length?pl.map(p=>'<button type="button" class="msp'+(MS.sel.has(p.user_id)?' on':'')+'" data-msp="'+esc(p.user_id)+'"><span class="msa" style="--h:'+hue(p.name||p.email)+'">'+esc(msInit(p.name||p.email))+'</span><span><b>'+esc(p.name||'مستخدم')+'</b><small dir="ltr">'+esc(p.email||'')+'</small></span><i>'+(MS.sel.has(p.user_id)?'✓':'')+'</i></button>').join(''):'<p class="sub">'+(MS.ppl.length>1?'ما لقيت أحد بهالاسم.':'ما فيه مستخدمين ثانيين للحين. خلّ صاحبك يسجّل في الموقع أول.')+'</p>';
-  const it=MS.item,iq=($('#ms-iq').value||'').trim().toLowerCase();
-  $('#ms-man').hidden=!MS.manual;$('#ms-iq').hidden=MS.manual||!!it;$('#ms-mb').textContent=MS.manual?'اختيار من مكتبتي':'أو اكتب رابط جديد';
-  $('#ms-it').innerHTML=it&&!MS.manual?'<div class="msit"><div><b dir="auto">'+esc(it.name)+'</b><small dir="ltr">'+esc(ok(it.link)?host(it.link):'')+'</small></div><button class="b" type="button" data-ms="clr">تغيير</button></div>':'';
-  const res=!it&&!MS.manual?items.filter(i=>!iq||[i.name,i.link,i.type].join(' ').toLowerCase().includes(iq)).slice(0,6):[];
-  $('#ms-il').innerHTML=res.map(i=>'<button type="button" class="msp" data-msi="'+esc(i.id)+'"><span class="msa" style="--h:'+hue(i.type)+'">'+esc(msInit(i.name))+'</span><span><b dir="auto">'+esc(i.name)+'</b><small dir="ltr">'+esc(ok(i.link)?host(i.link):i.type)+'</small></span></button>').join('');
-  $('#ms-go').textContent=MS.sel.size?'إرسال لـ '+MS.sel.size:'إرسال';
+function msPickRows(){
+  const c=MS.c,cs=[...MS.con].filter(id=>MS.ppl[id]);
+  return '<div class="mscard msmp"><form data-msform="cfind" class="msfield">'+I('key',20)+'<input id="ms-cc" placeholder="أضف صديق بكوده" maxlength="8" autocapitalize="characters" autocomplete="off" dir="ltr"><button class="msgo" type="submit" aria-label="إضافة">'+I('fwd',20)+'</button></form>'+(c.cerr?'<p class="mserr">'+esc(c.cerr)+'</p>':'')
+  +(cs.length?cs.map(id=>'<button type="button" class="msprow'+(c.sel.has(id)?' on':'')+'" data-msp="'+esc(id)+'">'+msAv(id,44)+'<b>'+esc(msNm(id))+'</b><i>'+(c.sel.has(id)?I('check',16):'')+'</i></button>').join(''):'<p class="msempty sm">ما عندك أصدقاء للحين. اكتب كود صديقك فوق.</p>')+'</div>';
 }
-async function msSend(){
-  const me=msMe(),er=$('#ms-er');er.textContent='';
-  if(!MS.sel.size)return er.textContent='اختر شخص واحد على الأقل';
-  let item=MS.item;
-  if(MS.manual){const l=($('#ms-ml').value||'').trim(),n=($('#ms-mn').value||'').trim(),L=/^https?:\/\//i.test(l)?l:(l?'https://'+l:'');if(!L||!ok(L))return er.textContent='اكتب رابط صحيح';item={name:n||host(L)||L,type:'موقع',link:L,notes:'',tags:[]}}
-  if(!item)return er.textContent='اختر العنصر اللي تبغى ترسله';
-  const note=($('#ms-nt').value||'').trim().slice(0,500);
-  const row=to=>({from_id:me,to_id:to,item:{name:String(item.name).slice(0,120),type:String(item.type||'').slice(0,30),link:item.link||'',notes:String(item.notes||'').slice(0,500),tags:(item.tags||[]).slice(0,10)},note:note||null});
-  const go=$('#ms-go');go.disabled=true;
-  try{const r=await ACCT.sb.from('lib_shares').insert([...MS.sel].map(row));if(r.error)throw r.error;$('#ms-d').close();toast('تم الإرسال لـ '+MS.sel.size);MS.tab='out';MS.t=0;msLoad()}
-  catch(e){er.textContent=msMissing(e)?'الرسائل غير مفعّلة بعد. افتح قسم الرسائل واتبع خطوات التفعيل.':'تعذر الإرسال: '+((e&&e.message)||'')}
-  finally{go.disabled=false}
+function msPaintC(){
+  const c=MS.c;if(!c)return;msSync();
+  if(c.sel.size>1&&!c.gSet)c.group=true;
+  const sel=[...c.sel].filter(id=>MS.ppl[id]);
+  const grp=c.group;
+  let h=msHd(msBtn('foc','pen','تحرير'),grp?'قروب جديد':'رسالة جديدة','الإعدادات',msBtn('x','bin','إغلاق وتفريغ'));
+  h+='<div class="msbody">';
+  h+='<div class="msgrp'+(grp?'':' off')+'"><label class="msr2"><span class="msw1">'+I('img',24)+'</span><input id="ms-cn" placeholder="اسم القروب" maxlength="60" dir="auto" value="'+esc(c.name)+'">'+I('plus',20)+'</label><hr><label class="msr2"><span class="msw1 flat">'+I('lines',22)+'</span><input id="ms-cd" placeholder="أضف وصف" maxlength="140" dir="auto" value="'+esc(c.descr)+'">'+I('plus',20)+'</label></div>';
+  h+='<div class="msmem"><button type="button" class="msmadd" data-ms="pick"><span class="msmc">'+I('plus',26)+'</span><b>إضافة</b><small>عضو</small></button><div class="msmm"><span class="msa" style="--h:'+hue((MS.me&&MS.me.name)||'أنت')+';--s:80px">'+esc(msInit(MS.me&&MS.me.name))+'</span><b>أنت</b><small>المنشئ</small></div>'+sel.map(id=>'<button type="button" class="msmm" data-msr="'+esc(id)+'" aria-label="إزالة">'+msAv(id,80)+'<b>'+esc(msNm(id))+'</b><small>عضو</small></button>').join('')+'</div>';
+  if(c.pick)h+=msPickRows();
+  h+='<h3 class="msset">الإعدادات</h3><div class="msts">';
+  h+='<button type="button" class="msts1'+(c.panel==='item'||c.item?' on':'')+'" data-ms="pitem"><span class="mstic">'+I('lib',24)+'</span><b>'+(c.item?esc(c.item.name):'عنصر من مكتبتي')+'</b></button>';
+  h+='<div class="msts1 tg"><div class="tgt"><b>قروب</b><p>اجعلها محادثة جماعية</p></div><button type="button" class="mstog'+(grp?' on':'')+'" data-ms="tog" role="switch" aria-checked="'+grp+'" aria-label="قروب"><i>'+I('lock',18)+'</i><u></u></button></div>';
+  h+='<button type="button" class="msts1'+(c.panel==='msg'||c.body?' on':'')+'" data-ms="pmsg"><span class="mstic">'+I('pen',24)+'</span><b>'+(c.body?esc(c.body.slice(0,40)):'أول رسالة')+'</b></button></div>';
+  if(c.panel==='item'){
+    const q=c.iq.trim().toLowerCase(),res=items.filter(i=>!q||[i.name,i.link,i.type].join(' ').toLowerCase().includes(q)).slice(0,6);
+    h+='<div class="mscard msmp"><div class="msfield sq">'+I('search',20)+'<input id="ms-ci" type="search" placeholder="ابحث في مكتبتك" value="'+esc(c.iq)+'" autocomplete="off"></div>'+(res.length?res.map(i=>'<button type="button" class="msprow" data-msi="'+esc(i.id)+'"><span class="msa" style="--h:'+hue(i.type)+';--s:44px">'+esc(msInit(i.name))+'</span><b dir="auto">'+esc(i.name)+'</b><small dir="ltr">'+esc(ok(i.link)?host(i.link):i.type)+'</small></button>').join(''):'<p class="msempty sm">ما فيه نتائج.</p>')+(c.item?'<button type="button" class="b msclr" data-ms="clri">إزالة العنصر</button>':'')+'</div>';
+  }
+  if(c.panel==='msg')h+='<div class="mscard msmp"><textarea id="ms-ct" rows="3" maxlength="500" placeholder="اكتب أول رسالة" dir="auto">'+esc(c.body)+'</textarea></div>';
+  if(c.sel.size>1&&!grp)h+='<p class="msnote">بيوصل لكل واحد لحاله (رسالة خاصة لكل شخص).</p>';
+  h+='</div><div class="msfoot"><p class="mserr" id="ms-er" role="alert">'+esc(c.err)+'</p><button type="button" class="mscta" data-ms="go">هيا نبدأ!</button></div>';
+  const keep=document.activeElement&&document.activeElement.id;
+  msShow(h,'cmp');
+  if(keep){const e=document.getElementById(keep);if(e&&e.focus){e.focus();try{const l=e.value.length;e.setSelectionRange(l,l)}catch(_){}}}
 }
-document.addEventListener('input',e=>{if(e.target.id==='ms-pq'||e.target.id==='ms-iq')msDraw()});
-document.addEventListener('click',async e=>{
-  const p=e.target.closest('[data-msp]');if(p){const id=p.dataset.msp;MS.sel.has(id)?MS.sel.delete(id):MS.sel.add(id);msDraw();return}
-  const ii=e.target.closest('[data-msi]');if(ii){const it=items.find(x=>x.id===ii.dataset.msi);if(it){MS.item={name:it.name,type:it.type,link:it.link||'',notes:it.notes||'',tags:it.tags||[]};msDraw()}return}
-  const b=e.target.closest('[data-ms]');if(!b)return;const k=b.dataset.ms,r=MS.rows.find(x=>x.id===b.dataset.mid);
-  if(k==='tin'){MS.tab='in';render()}
-  else if(k==='tout'){MS.tab='out';render()}
-  else if(k==='new')msOpen(null);
-  else if(k==='x')$('#ms-d').close();
-  else if(k==='send')msSend();
-  else if(k==='clr'){MS.item=null;msDraw()}
-  else if(k==='manual'){MS.manual=!MS.manual;if(MS.manual)MS.item=null;msDraw()}
-  else if(k==='add'&&r){b.disabled=true;await msAdd(r);render();msBadge()}
-  else if(k==='ign'&&r){await msSetStatus(r,'ignored');msBadge()}
-  else if(k==='del'&&r){const u=await ACCT.sb.from('lib_shares').delete().eq('id',r.id);if(u.error)return toast('تعذر الحذف');MS.rows=MS.rows.filter(x=>x.id!==r.id);render();msBadge()}
-  else if(k==='all'){const me=msMe(),a=MS.rows.filter(x=>x.to_id===me&&x.status==='new');let n=0;for(const x of a){if(await msAdd(x,true))n++}toast('انضاف '+n+' للمكتبة');render();msBadge()}
-  else if(k==='copysql'){try{await navigator.clipboard.writeText(MSQL);toast('تم نسخ الكود')}catch(_){const t=document.querySelector('.msu textarea');if(t){t.select();toast('حدّد الكود وانسخه يدويا')}}}
-  else if(k==='recheck'){MS.ok=undefined;MS.t=0;MS.rows=[];render()}
+async function msGo(){
+  const c=MS.c;if(!c)return;msSync();const me=msMe(),sb=ACCT.sb,ids=[...c.sel].filter(id=>MS.ppl[id]),er=document.getElementById('ms-er');
+  c.err='';if(er)er.textContent='';
+  if(!ids.length){c.err='اختر شخص واحد على الأقل (أضف أصدقاءك بكودهم)';if(er)er.textContent=c.err;return}
+  const body=(c.body||'').trim().slice(0,500),it=c.item,grp=c.group||ids.length>1&&c.group;
+  const go=document.querySelector('.mscta');if(go)go.disabled=true;
+  const mk=(it&&{name:String(it.name).slice(0,120),type:String(it.type||'').slice(0,30),link:it.link||'',notes:String(it.notes||'').slice(0,500),tags:(it.tags||[]).slice(0,10)})||null;
+  try{
+    const rooms=[];
+    if(grp){const r=await sb.rpc('lib_make_room',{p_name:c.name||'',p_descr:c.descr||'',p_members:ids,p_group:true});if(r.error)throw r.error;rooms.push(r.data)}
+    else for(const id of ids){const r=await sb.rpc('lib_make_room',{p_name:'',p_descr:'',p_members:[id],p_group:false});if(r.error)throw r.error;rooms.push(r.data)}
+    if(body||mk){const ins=await sb.from('lib_msgs').insert(rooms.map(rid=>({room_id:rid,from_id:me,body:body||null,item:mk})));if(ins.error)throw ins.error}
+    msClose();await msLoad();
+    if(rooms.length===1)msOpenRoom(rooms[0]);else{MS.room=null;if(nav!=='msg'){const b=document.querySelector('.nv[data-nav="msg"]');if(b)b.click()}else render();toast('تم الإرسال لـ '+rooms.length)}
+  }catch(e){c.err=msErr(e);const e2=document.getElementById('ms-er');if(e2)e2.textContent=c.err;if(go)go.disabled=false}
+}
+function msCodeSheet(){
+  const me=MS.me||{},cs=[...MS.con].filter(id=>MS.ppl[id]);
+  const h=msHd('<span class="msbtn ghost"></span>','كودي','شاركه مع أصدقائك',msBtn('x','x','إغلاق'))
+  +'<div class="msbody"><div class="mscard mscode"><small>كودك الخاص</small><b dir="ltr" id="ms-mycode">'+esc(msFmt(me.code)||'------')+'</b><div class="mscb"><button type="button" class="msbp" data-ms="cpcode">'+I('copy',18)+' نسخ</button><button type="button" class="msbp pri" data-ms="shcode">'+I('share',18)+' مشاركة</button></div><p>اللي يعرف كودك بس يقدر يضيفك ويراسلك. تغيّر الكود في أي وقت.</p></div>'
+  +'<div class="msgrp"><label class="msr2"><span class="msw1">'+I('user',22)+'</span><input id="ms-nm" placeholder="اسمك" maxlength="40" dir="auto" value="'+esc(me.name||'')+'"><button type="button" class="msbp" data-ms="svname">حفظ</button></label></div>'
+  +'<h3 class="msset">الأصدقاء ('+cs.length+')</h3><div class="mscard msmp">'+(cs.length?cs.map(id=>'<div class="msprow">'+msAv(id,44)+'<b>'+esc(msNm(id))+'</b><button type="button" class="msbp bad" data-ms="rmc" data-uid="'+esc(id)+'">إزالة</button></div>').join(''):'<p class="msempty sm">ما أضفت أحد للحين.</p>')+'</div>'
+  +'<button type="button" class="msbp wide" data-ms="newcode">تغيير كودي</button><p class="msnote" id="ms-cm"></p></div>';
+  msShow(h,'code');
+}
+function msInfoSheet(){
+  const r=MS.rooms.find(x=>x.id===MS.room);if(!r)return;const me=msMe(),owner=r.owner===me,mem=msMembers(r);
+  let h=msHd('<span class="msbtn ghost"></span>',esc(msTitle(r)),r.is_group?(esc(r.descr||'')||mem.length+' أعضاء'):'محادثة خاصة',msBtn('x','x','إغلاق'))+'<div class="msbody"><div class="mscard msmp">'+mem.map(id=>'<div class="msprow">'+msAv(id,44)+'<b>'+esc(msNm(id))+'</b>'+(id===r.owner&&r.is_group?'<small>المنشئ</small>':'')+'</div>').join('')+'</div>';
+  if(r.is_group&&owner)h+='<button type="button" class="msbp wide" data-ms="addm">'+I('plus',18)+' إضافة أعضاء</button>';
+  if(r.is_group&&!owner)h+='<button type="button" class="msbp wide bad" data-ms="leave">مغادرة القروب</button>';
+  if(r.is_group&&owner)h+='<button type="button" class="msbp wide bad" data-ms="delr">حذف القروب</button>';
+  if(!r.is_group)h+='<button type="button" class="msbp wide bad" data-ms="delr">حذف المحادثة</button><button type="button" class="msbp wide bad" data-ms="rmc" data-uid="'+esc(msOther(r))+'">إزالة من أصدقائي</button>';
+  msShow(h+'</div>','info');
+}
+function msAddMSheet(){
+  const r=MS.rooms.find(x=>x.id===MS.room);if(!r)return;const have=new Set(msMembers(r));
+  const cs=[...MS.con].filter(id=>MS.ppl[id]&&!have.has(id));
+  if(!MS.c)MS.c={sel:new Set(),cerr:''};
+  const c=MS.c;
+  msShow(msHd('<span class="msbtn ghost"></span>','إضافة أعضاء','اختر من أصدقائك',msBtn('x','x','إغلاق'))+'<div class="msbody"><div class="mscard msmp">'+(cs.length?cs.map(id=>'<button type="button" class="msprow'+(c.sel.has(id)?' on':'')+'" data-msp="'+esc(id)+'">'+msAv(id,44)+'<b>'+esc(msNm(id))+'</b><i>'+(c.sel.has(id)?I('check',16):'')+'</i></button>').join(''):'<p class="msempty sm">كل أصدقائك داخل القروب. أضف أصدقاء جدد بالكود من الصفحة الرئيسية.</p>')+'</div></div><div class="msfoot"><p class="mserr" id="ms-er"></p><button type="button" class="mscta" data-ms="doadd">إضافة</button></div>','addm');
+}
+function msItemSheet(){
+  const q=(MS.iq||'').trim().toLowerCase(),res=items.filter(i=>!q||[i.name,i.link,i.type].join(' ').toLowerCase().includes(q)).slice(0,8);
+  msShow(msHd('<span class="msbtn ghost"></span>','من مكتبتي','اختر عنصر للإرسال',msBtn('x','x','إغلاق'))+'<div class="msbody"><div class="mscard msmp"><div class="msfield sq">'+I('search',20)+'<input id="ms-ai" type="search" placeholder="ابحث في مكتبتك" value="'+esc(MS.iq||'')+'" autocomplete="off"></div>'+(res.length?res.map(i=>'<button type="button" class="msprow" data-msa="'+esc(i.id)+'"><span class="msa" style="--h:'+hue(i.type)+';--s:44px">'+esc(msInit(i.name))+'</span><b dir="auto">'+esc(i.name)+'</b><small dir="ltr">'+esc(ok(i.link)?host(i.link):i.type)+'</small></button>').join(''):'<p class="msempty sm">ما فيه نتائج.</p>')+'</div></div>','itm');
+}
+
+/* ---------- الأحداث ---------- */
+document.addEventListener('input',e=>{
+  const t=e.target;
+  if(t.id==='ms-sq'){MS.q=t.value;const l=document.getElementById('mslist');if(l)l.innerHTML=msList()}
+  else if(t.id==='ms-ci'&&MS.c){MS.c.iq=t.value;msPaintC()}
+  else if(t.id==='ms-ai'){MS.iq=t.value;msItemSheet();const e2=document.getElementById('ms-ai');if(e2){e2.focus();e2.setSelectionRange(e2.value.length,e2.value.length)}}
+  else if(t.id==='ms-tx'){t.style.height='auto';t.style.height=Math.min(t.scrollHeight,120)+'px'}
+  else if(t.id==='ms-code'||t.id==='ms-cc'){t.value=t.value.toUpperCase().replace(/[^A-Z0-9-]/g,'')}
 });
+document.addEventListener('submit',async e=>{
+  const f=e.target.closest('[data-msform]');if(!f)return;e.preventDefault();
+  if(f.dataset.msform==='find'){const i=document.getElementById('ms-code'),id=await msFind(i.value);if(id)i.value='';const r=document.getElementById('msroot');if(r)r.innerHTML=msInner()}
+  else if(f.dataset.msform==='cfind'&&MS.c){msSync();const i=document.getElementById('ms-cc'),id=await msFind(i.value);MS.c.cerr=MS.codeErr;if(id){MS.c.sel.add(id);MS.c.cerr=''}msPaintC()}
+});
+document.addEventListener('keydown',e=>{if(e.target.id==='ms-tx'&&e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&(e.ctrlKey||e.metaKey||matchMedia('(hover:hover)').matches)){e.preventDefault();msSendMsg()}});
+document.addEventListener('click',async e=>{
+  const nb=e.target.closest('.nv[data-nav="msg"]');if(nb&&nav==='msg'&&(MS.room||MS.flt!=='all')){MS.room=null;MS.flt='all'}
+  const ro=e.target.closest('[data-room]');if(ro&&ro.closest('#msroot')){msOpenRoom(ro.dataset.room);return}
+  const fl=e.target.closest('[data-flt]');if(fl){MS.flt=fl.dataset.flt;const r=document.getElementById('msroot');if(r)r.innerHTML=msInner();return}
+  const pc=e.target.closest('[data-msc]');if(pc){const id=pc.dataset.msc,r=await ACCT.sb.rpc('lib_make_room',{p_name:'',p_descr:'',p_members:[id],p_group:false});if(r.error)return toast(msErr(r.error));await msLoad();msOpenRoom(r.data);return}
+  const sp=e.target.closest('[data-msp]');if(sp&&MS.c){const id=sp.dataset.msp;if(MS.sheet==='cmp'){msSync();MS.c.sel.has(id)?MS.c.sel.delete(id):MS.c.sel.add(id);msPaintC()}else{MS.c.sel.has(id)?MS.c.sel.delete(id):MS.c.sel.add(id);msAddMSheet()}return}
+  const sr=e.target.closest('[data-msr]');if(sr&&MS.c){msSync();MS.c.sel.delete(sr.dataset.msr);msPaintC();return}
+  const si=e.target.closest('[data-msi]');if(si&&MS.c){const it=items.find(x=>x.id===si.dataset.msi);if(it){msSync();MS.c.item={name:it.name,type:it.type,link:it.link||'',notes:it.notes||'',tags:it.tags||[]};MS.c.panel='';msPaintC()}return}
+  const sa=e.target.closest('[data-msa]');if(sa){const it=items.find(x=>x.id===sa.dataset.msa);if(it){MS.draft={name:it.name,type:it.type,link:it.link||'',notes:it.notes||'',tags:it.tags||[]};msClose();const d=document.getElementById('msdr');if(d)d.innerHTML=msDraftHtml()}return}
+  const b=e.target.closest('[data-ms]');if(!b)return;const k=b.dataset.ms;
+  if(k==='new')msOpen(null);
+  else if(k==='newg')msOpen(null,null,true);
+  else if(k==='x')msClose();
+  else if(k==='foc'){const i=document.getElementById('ms-cn');if(i)i.focus()}
+  else if(k==='pick'){msSync();MS.c.pick=!MS.c.pick;msPaintC()}
+  else if(k==='tog'){msSync();MS.c.group=!MS.c.group;MS.c.gSet=true;msPaintC()}
+  else if(k==='pitem'){msSync();MS.c.panel=MS.c.panel==='item'?'':'item';msPaintC()}
+  else if(k==='pmsg'){msSync();MS.c.panel=MS.c.panel==='msg'?'':'msg';msPaintC();const t=document.getElementById('ms-ct');if(t)t.focus()}
+  else if(k==='clri'){MS.c.item=null;MS.c.panel='';msPaintC()}
+  else if(k==='go')msGo();
+  else if(k==='code')msCodeSheet();
+  else if(k==='funr'){MS.flt='unread';const r=document.getElementById('msroot');if(r)r.innerHTML=msInner()}
+  else if(k==='fall'){MS.flt='all';const r=document.getElementById('msroot');if(r)r.innerHTML=msInner()}
+  else if(k==='srch'){MS.srch=!MS.srch;if(!MS.srch)MS.q='';const r=document.getElementById('msroot');if(r){r.innerHTML=msInner();const i=document.getElementById('ms-sq');if(i)i.focus()}}
+  else if(k==='back'){MS.room=null;const r=document.getElementById('msroot');if(r)r.innerHTML=msInner();msBadge()}
+  else if(k==='info')msInfoSheet();
+  else if(k==='att'){MS.iq='';msItemSheet()}
+  else if(k==='cdr'){MS.draft=null;const d=document.getElementById('msdr');if(d)d.innerHTML=''}
+  else if(k==='sendm')msSendMsg();
+  else if(k==='addi'){const m=MS.msgs.find(x=>x.id===b.dataset.mid);if(m){b.disabled=true;await msAddItem(m);msFeedPaint();const f=document.getElementById('msfeed');if(f)f.innerHTML=msFeedHtml()}}
+  else if(k==='cpcode'){try{await navigator.clipboard.writeText(MS.me.code);toast('تم نسخ الكود')}catch(_){toast('حدّد الكود وانسخه يدويا')}}
+  else if(k==='shcode'){const t='ضيفني في مكتبتي بهالكود: '+msFmt(MS.me.code);try{if(navigator.share)await navigator.share({text:t});else{await navigator.clipboard.writeText(t);toast('تم نسخ الدعوة')}}catch(_){}}
+  else if(k==='svname'){const v=(document.getElementById('ms-nm').value||'').trim().slice(0,40);if(!v)return toast('اكتب اسم');const u=await ACCT.sb.from('lib_profiles').update({name:v}).eq('user_id',msMe());if(u.error)return toast(msErr(u.error));MS.me.name=v;toast('تم الحفظ');msLoad()}
+  else if(k==='newcode'){const m=document.getElementById('ms-cm');if(!b.dataset.sure){b.dataset.sure='1';b.textContent='اضغط مرة ثانية للتأكيد';if(m)m.textContent='الكود القديم يتوقف، وأصدقاؤك الحاليين يبقون عندك.';return}const r=await ACCT.sb.rpc('lib_new_code');if(r.error)return toast(msErr(r.error));MS.me.code=r.data;msCodeSheet();toast('تغيّر كودك')}
+  else if(k==='rmc'){const uid=b.dataset.uid;if(!b.dataset.sure){b.dataset.sure='1';b.textContent='تأكيد؟';return}const r=await ACCT.sb.rpc('lib_remove_contact',{p_user:uid});if(r.error)return toast(msErr(r.error));MS.con.delete(uid);if(MS.room&&!MS.rooms.find(x=>x.id===MS.room&&x.is_group))MS.room=null;msClose();await msLoad();render();toast('تمت الإزالة')}
+  else if(k==='addm'){MS.c={sel:new Set(),cerr:''};msAddMSheet()}
+  else if(k==='doadd'){const ids=[...MS.c.sel];if(!ids.length){const er=document.getElementById('ms-er');if(er)er.textContent='اختر شخص';return}const r=await ACCT.sb.rpc('lib_add_member',{p_room:MS.room,p_members:ids});if(r.error){const er=document.getElementById('ms-er');if(er)er.textContent=msErr(r.error);return}msClose();await msLoad();toast('تمت الإضافة')}
+  else if(k==='leave'){if(!b.dataset.sure){b.dataset.sure='1';b.textContent='تأكيد المغادرة؟';return}const r=await ACCT.sb.from('lib_room_members').delete().eq('room_id',MS.room).eq('user_id',msMe());if(r.error)return toast(msErr(r.error));MS.room=null;msClose();await msLoad();render()}
+  else if(k==='delr'){if(!b.dataset.sure){b.dataset.sure='1';b.textContent='تأكيد الحذف؟';return}const r=await ACCT.sb.from('lib_rooms').delete().eq('id',MS.room);if(r.error)return toast(msErr(r.error));MS.room=null;msClose();await msLoad();render()}
+  else if(k==='copysql'){try{await navigator.clipboard.writeText(MSQL);toast('تم نسخ الكود')}catch(_){const t=document.querySelector('.msu textarea');if(t){t.select();toast('حدّد الكود وانسخه يدويا')}}}
+  else if(k==='recheck'){MS.ok=undefined;MS.t=0;MS.rooms=[];render()}
+});
+document.addEventListener('close',e=>{if(e.target&&e.target.id==='ms-d'){MS.sheet='';if(MS.c&&MS.c.pick!==undefined)MS.c=null}},true);
 
 /* ===== نافذة التفاصيل ===== */
 let dvId=null,dvMode='live';
