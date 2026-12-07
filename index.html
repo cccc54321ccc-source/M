@@ -867,6 +867,7 @@ const up=async(id,d)=>{const{error}=await A.sb.from('lib_items').upsert({id,user
 A.tags=()=>{const d=A.cache.get('__tags');return d&&d.list||[]};
 A.quickKey=async()=>{let r=await A.sb.from('lib_keys').select('key').maybeSingle();if(r.error)throw r.error;if(r.data)return r.data.key;r=await A.sb.from('lib_keys').insert({}).select('key').single();if(r.error)throw r.error;return r.data.key};
 A.setTags=l=>up('__tags',{list:l}).catch(()=>{});
+A.reload=async()=>{try{await load();emit()}catch(e){}};
 A.col={
   doc:id=>({
     set:d=>up(id,d),
@@ -1280,7 +1281,7 @@ function itemMenu(it,x,y){
 }
 const placeSide=r=>{const m=menu,w=m.offsetWidth,rtl=document.documentElement.dir==="rtl";let x=rtl?r.left-w-12:r.right+12;x=Math.max(8,Math.min(x,innerWidth-w-8));m.style.left=x+"px";m.style.top=Math.max(8,Math.min(r.top-6,innerHeight-m.offsetHeight-8))+"px";m.classList.add("mside")};
 const MI2=p=>`<span class="mi2">${SV2(p,20,1.6)}</span>`;
-const addMenu=r=>{menu.classList.remove("mside");showMenu(r.left,r.bottom+6,mi(MI2('<path d="M12 3l2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2z"/>')+'سكل جديد','data-n="مهارة"')+mi(MI2('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>')+'موقع جديد','data-n="موقع"')+mi(MI2('<path d="M14.7 6.3a4 4 0 0 0-5 5L4 17v3h3l5.7-5.7a4 4 0 0 0 5-5l-2.4 2.4-2.6-.6-.6-2.6z"/>')+'أداة جديدة','data-n="أداة"')+'<hr>'+mi(MI2('<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M12 11v5M9.5 13.5h5"/>')+'نوع آخر…','data-n=""'));if(r.width<80&&r.height<80)placeSide(r)};
+const addMenu=r=>{menu.classList.remove("mside");showMenu(r.left,r.bottom+6,mi(MI2('<path d="M12 3l2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2z"/>')+'سكل جديد','data-n="مهارة"')+mi(MI2('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>')+'موقع جديد','data-n="موقع"')+mi(MI2('<path d="M14.7 6.3a4 4 0 0 0-5 5L4 17v3h3l5.7-5.7a4 4 0 0 0 5-5l-2.4 2.4-2.6-.6-.6-2.6z"/>')+'أداة جديدة','data-n="أداة"')+'<hr>'+mi(MI2('<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M12 11v5M9.5 13.5h5"/>')+'نوع آخر…','data-n=""')+mi(MI2('<rect x="8" y="3" width="8" height="4" rx="1.5"/><path d="M16 5h2a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2"/>')+'لصق وحفظ من الحافظة','data-cap="paste"'));if(r.width<80&&r.height<80)placeSide(r)};
 const apMenu=r=>showMenu(r.left,r.bottom+6,'<small>المظهر</small>'+['auto','light','dark'].map(m=>mi((th===m?'✓ ':'')+{auto:'تلقائي',light:'فاتح',dark:'داكن'}[m],`data-th="${m}"`)).join('')+'<hr><small>لون التمييز</small><div class="sw">'+ACC.map((a,n)=>`<button aria-label="${a[3]}" data-ac="${n}" style="--h:${a[0]};--s:${a[1]};--l:${a[2]}">${ac===n?'✓':''}</button>`).join('')+'</div>');
 function setAc(n){const a=ACC[n]||ACC[0],s=document.documentElement.style;ac=ACC[n]?n:0;s.setProperty('--ah',a[0]);s.setProperty('--as',a[1]);s.setProperty('--al',a[2]);try{localStorage.setItem('skills-lib-ac',ac)}catch(e){}}
 document.addEventListener('contextmenu',e=>{const c=e.target.closest('[data-card]'),it=c&&items.find(x=>x.id===c.dataset.card);if(!it)return;e.preventDefault();itemMenu(it,e.clientX,e.clientY)});
@@ -1425,13 +1426,12 @@ function capHtml(){
   return '<p class="sub">رابطك الخاص (لا تعطيه أحد، أي واحد معه الرابط يقدر يضيف لمكتبتك):</p>'
    +'<input type="text" readonly dir="ltr" value="'+esc(capLink())+'" onclick="this.select()" style="width:100%;margin:0 0 10px">'
    +'<div class="pills"><button class="b pri" data-cap="cp">نسخ الرابط</button><button class="b" data-cap="mk">نسخ زر للكمبيوتر</button><button class="b" data-cap="new">مفتاح جديد</button></div>'
-   +'<h3 style="margin:14px 0 8px;font-size:15px">تجهيز الآيفون / الآيباد (مرة وحدة، دقيقة)</h3>'
-   +'<p class="sub">أبل ما تسمح لأي موقع يركّب الاختصار عنك، فلازم تسويه مرة وحدة بنفسك. خلّيته خطوتين بس:</p>'
+   +'<h3 style="margin:14px 0 8px;font-size:15px">من الآيفون / الآيباد</h3>'
+   +'<p class="sub"><b>الأسهل بدون أي إعداد:</b> انسخ الرابط من تويتر (مشاركة ← نسخ)، افتح مكتبتي، اضغط <b>+</b> ثم <b>«لصق وحفظ من الحافظة»</b>. هذا كل شي.</p>'
+   +'<p class="sub"><b>أسرع (اختصار في ورقة المشاركة):</b> أبل ما تسمح بتركيبه عنك، لكنه إجراء واحد:</p>'
    +'<ol class="capol"><li>اضغط «نسخ الرابط» فوق.</li>'
-   +'<li>في «الاختصارات»: ابحث عن إجراء <b>الحصول على محتوى عنوان URL</b> وأضفه.</li>'
-   +'<li>اضغط على كلمة <b>URL</b> داخله ← <b>الصق</b>. ثم اضغط بعد آخر حرف (بعد <b>u=</b>) واختر من الشريط فوق الكيبورد <b>«مدخلات الاختصار»</b>.</li>'
-   +'<li>اضغط <b>(i)</b> فوق ← فعّل <b>«إظهار في ورقة المشاركة»</b> ← اترك «الروابط» و«النص» فقط ← سمّه «مكتبتي».</li></ol>'
-   +'<p class="sub">خلاص. من تويتر أو أي تطبيق: <b>مشاركة ← مكتبتي</b> وينحفظ على طول باسمه ووصفه ووسم «وارد».</p>';
+   +'<li>في «الاختصارات» أضف إجراء <b>الحصول على محتويات عنوان URL</b> (اكتب «محتويات» في البحث)، والصق الرابط فيه، ثم أضف بعد <b>u=</b> المتغير <b>«مدخلات الاختصار»</b>.</li>'
+   +'<li>اضغط <b>(i)</b> ← فعّل <b>«إظهار في ورقة المشاركة»</b> ← سمّه «مكتبتي».</li></ol>';
 }
 async function capLoad(){
   const A=window.ACCT;if(!(A&&A.on&&A.user)||CAPS.busy||CAPS.key)return;CAPS.busy=true;
@@ -1448,12 +1448,24 @@ function capAfter(){try{if(document.getElementById('capbox')){capDraw();capLoad(
 document.addEventListener('click',async e=>{
   const b=e.target.closest('[data-cap]');if(!b)return;const k=b.dataset.cap;
   const cp=async t=>{try{await navigator.clipboard.writeText(t);toast('تم النسخ')}catch(x){toast('تعذر النسخ')}};
+  if(k==='paste'){try{closeMenu()}catch(_){}return capPaste()}
   if(k==='sql')return cp(CSQL);
   if(k==='cp')return cp(capLink());
   if(k==='mk')return cp(capMark());
   if(k==='chk'){CAPS.err='';CAPS.key=null;capDraw();return capLoad()}
   if(k==='new'){const A=window.ACCT;try{await A.sb.from('lib_capture_keys').delete().eq('user_id',A.user.id);CAPS.key=null;capDraw();await capLoad();toast('تم إنشاء مفتاح جديد، حدّث الاختصار بالرابط الجديد')}catch(x){toast('تعذر')}}
 });
+
+async function capPaste(){
+  let t='';
+  try{t=await navigator.clipboard.readText()}catch(e){return toast('اسمح باللصق لما يطلع لك، أو انسخ الرابط أول')}
+  if(!t||!t.trim())return toast('الحافظة فاضية. انسخ الرابط أول');
+  if(!CAPS.key)await capLoad();
+  if(!CAPS.key)return toast(CAPS.err==='missing'?'فعّل الحفظ السريع من الإعدادات أول (مرة وحدة)':'سجّل دخولك أول');
+  toast('جاري الحفظ…');
+  try{const r=await fetch(capLink()+encodeURIComponent(t.trim()));const x=await r.text();toast(x.slice(0,100));if(window.ACCT&&ACCT.reload)ACCT.reload()}catch(e){toast('تعذر الحفظ، تأكد من الاتصال')}
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&window.ACCT&&ACCT.on&&ACCT.reload)ACCT.reload()});
 
 /* ===== الشريط الجانبي ===== */
 try{if(localStorage.getItem('skills-lib-sc')==='1')document.body.classList.add('sc')}catch(_){}
