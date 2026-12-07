@@ -666,6 +666,32 @@ main{margin:8px;margin-inline-start:0;border-radius:26px;min-height:calc(100dvh 
 .top #add{background:var(--acc);color:var(--acs,#fff);border:0;box-shadow:none}
 .top #add:hover{background:color-mix(in srgb,var(--acc) 88%,#fff)}
 .side .nv.on{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--acc) 40%,transparent);background:color-mix(in srgb,var(--acc) 10%,var(--cbtn))}
+/* الجوال بحجم الايباد: كل شي أصغر */
+@media (max-width:820px){
+html{-webkit-text-size-adjust:100%}
+body .fcs{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px}
+body .fo{padding:12px 8px 12px;border-radius:14px}
+body .fo .fa{zoom:.62;margin:0 auto}
+body .fo .fb2 b{margin-top:4px;font-size:13px}
+body .fo .fb2 small{font-size:11px}
+body .fo.nw{min-height:120px}
+body .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 10px}
+body .cv{height:110px;border-radius:20px 20px 0 0}
+body .card{font-size:13px}
+body #lt{font-size:22px}
+body .lst{padding:14px 12px 80px}body .hd0{padding:14px 12px 0}
+body .top{padding:8px 10px;min-height:52px;gap:8px}
+body .top button,body .top .b{font-size:13px}
+body .tabs .tab,body #cpl button{min-height:36px;padding:0 12px;font-size:13px}
+body .side .nv{width:38px;height:38px}body .side .nv svg{width:18px;height:18px}
+body .plus{width:40px;height:40px;border-radius:14px}body .plus svg{width:20px;height:20px}
+body .menu{min-width:200px}body .menu button{min-height:40px;font-size:14px}
+body #q{height:38px;font-size:14px}
+body main select,body main .b,body main .seg button,body .chip,body .tg{min-height:36px;font-size:13px;padding-top:0;padding-bottom:0}
+body .card .ct,body .card h3{font-size:15px}
+body .card .tag,body .card .tg{font-size:11px;padding:2px 8px}
+body .sub,body .hd0 p{font-size:13px}
+}
 </style>
 <style id="ms-css">
 .msbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 18px}
@@ -1281,7 +1307,7 @@ function itemMenu(it,x,y){
 }
 const placeSide=r=>{const m=menu,w=m.offsetWidth,rtl=document.documentElement.dir==="rtl";let x=rtl?r.left-w-12:r.right+12;x=Math.max(8,Math.min(x,innerWidth-w-8));m.style.left=x+"px";m.style.top=Math.max(8,Math.min(r.top-6,innerHeight-m.offsetHeight-8))+"px";m.classList.add("mside")};
 const MI2=p=>`<span class="mi2">${SV2(p,20,1.6)}</span>`;
-const addMenu=r=>{menu.classList.remove("mside");showMenu(r.left,r.bottom+6,mi(MI2('<path d="M12 3l2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2z"/>')+'سكل جديد','data-n="مهارة"')+mi(MI2('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>')+'موقع جديد','data-n="موقع"')+mi(MI2('<path d="M14.7 6.3a4 4 0 0 0-5 5L4 17v3h3l5.7-5.7a4 4 0 0 0 5-5l-2.4 2.4-2.6-.6-.6-2.6z"/>')+'أداة جديدة','data-n="أداة"')+'<hr>'+mi(MI2('<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M12 11v5M9.5 13.5h5"/>')+'نوع آخر…','data-n=""')+mi(MI2('<rect x="8" y="3" width="8" height="4" rx="1.5"/><path d="M16 5h2a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2"/>')+'لصق وحفظ من الحافظة','data-cap="paste"'));if(r.width<80&&r.height<80)placeSide(r)};
+const addMenu=r=>{menu.classList.remove("mside");showMenu(r.left,r.bottom+6,mi(MI2('<path d="M12 3l2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2z"/>')+'سكل جديد','data-n="مهارة"')+mi(MI2('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>')+'موقع جديد','data-n="موقع"')+mi(MI2('<path d="M14.7 6.3a4 4 0 0 0-5 5L4 17v3h3l5.7-5.7a4 4 0 0 0 5-5l-2.4 2.4-2.6-.6-.6-2.6z"/>')+'أداة جديدة','data-n="أداة"')+'<hr>'+mi(MI2('<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M12 11v5M9.5 13.5h5"/>')+'نوع آخر…','data-n=""'));if(r.width<80&&r.height<80)placeSide(r)};
 const apMenu=r=>showMenu(r.left,r.bottom+6,'<small>المظهر</small>'+['auto','light','dark'].map(m=>mi((th===m?'✓ ':'')+{auto:'تلقائي',light:'فاتح',dark:'داكن'}[m],`data-th="${m}"`)).join('')+'<hr><small>لون التمييز</small><div class="sw">'+ACC.map((a,n)=>`<button aria-label="${a[3]}" data-ac="${n}" style="--h:${a[0]};--s:${a[1]};--l:${a[2]}">${ac===n?'✓':''}</button>`).join('')+'</div>');
 function setAc(n){const a=ACC[n]||ACC[0],s=document.documentElement.style;ac=ACC[n]?n:0;s.setProperty('--ah',a[0]);s.setProperty('--as',a[1]);s.setProperty('--al',a[2]);try{localStorage.setItem('skills-lib-ac',ac)}catch(e){}}
 document.addEventListener('contextmenu',e=>{const c=e.target.closest('[data-card]'),it=c&&items.find(x=>x.id===c.dataset.card);if(!it)return;e.preventDefault();itemMenu(it,e.clientX,e.clientY)});
@@ -1376,7 +1402,7 @@ applyTh();try{setAc(+localStorage.getItem('skills-lib-ac')||0)}catch(e){}render(
 // بعد ما تسوي الاختصار مرة وحدة وتنسخ رابط iCloud حقه، الصقه هنا بين علامتي الاقتباس
 const SHORTCUT_URL='';
 const siteLink=()=>location.origin+location.pathname+'?add=';
-function shareCard(){return '<div class="set"><h3>الحفظ السريع من المشاركة</h3><p class="sub">شفت رابط أو نص في تويتر أو أي تطبيق؟ شاركه لمكتبتي وينحفظ على طول بدون ما تفتح الموقع.</p><div id="capbox"></div></div>'}
+function shareCard(){return '<div class="set"><h3>الحفظ السريع من المشاركة</h3><p class="sub">من أي تطبيق: مشاركة ← مكتبتي، وينحفظ على طول.</p><div id="capbox"></div></div>'}
 function shModal(manual){
   let m=$('#shm');if(!m){m=document.createElement('div');m.id='shm';document.body.appendChild(m)}
   m.innerHTML='<div class="cd" dir="rtl"><h2>الإضافة من المشاركة</h2>'+(manual
@@ -1414,6 +1440,7 @@ document.addEventListener('click',e=>{
   setTimeout(()=>$('#n').focus(),150);
 })();
 /* ===== الحفظ السريع من المشاركة ===== */
+var CSHORT='https://www.icloud.com/shortcuts/edbeac84a440445585b8f8a2178339b7';
 var CAPU='https://library-frame.vercel.app/api/save';
 var CSQL="-- مكتبتي: تفعيل الحفظ السريع من زر المشاركة (شغّله مرة وحدة)\ncreate table if not exists public.lib_capture_keys (\n  user_id uuid primary key references auth.users(id) on delete cascade,\n  key text not null unique default encode(gen_random_bytes(16), 'hex'),\n  created_at timestamptz default now()\n);\nalter table public.lib_capture_keys enable row level security;\ndrop policy if exists \"lib_ck_sel\" on public.lib_capture_keys;\ndrop policy if exists \"lib_ck_ins\" on public.lib_capture_keys;\ndrop policy if exists \"lib_ck_del\" on public.lib_capture_keys;\ncreate policy \"lib_ck_sel\" on public.lib_capture_keys for select to authenticated using (user_id = auth.uid());\ncreate policy \"lib_ck_ins\" on public.lib_capture_keys for insert to authenticated with check (user_id = auth.uid());\ncreate policy \"lib_ck_del\" on public.lib_capture_keys for delete to authenticated using (user_id = auth.uid());\n\ncreate or replace function public.lib_capture(k text, nm text, lk text, nt text) returns text\nlanguage plpgsql security definer set search_path = public as $$\ndeclare uid uuid; nid text;\nbegin\n  select user_id into uid from public.lib_capture_keys where key = k;\n  if uid is null then raise exception 'bad_key'; end if;\n  nid := to_char(clock_timestamp(), 'YYYYMMDDHH24MISSMS') || substr(md5(random()::text), 1, 4);\n  insert into public.lib_items (id, user_id, data, updated_at)\n  values (nid, uid, jsonb_build_object(\n    'name', left(coalesce(nullif(nm, ''), lk, 'بدون اسم'), 120),\n    'type', 'أخرى',\n    'link', left(coalesce(lk, ''), 2000),\n    'file', '',\n    'tags', jsonb_build_array('وارد'),\n    'notes', left(coalesce(nt, ''), 1500),\n    'ts', (extract(epoch from clock_timestamp()) * 1000)::bigint,\n    'fav', false,\n    'opens', 0), now());\n  return nid;\nend $$;\nrevoke all on function public.lib_capture(text, text, text, text) from public;\ngrant execute on function public.lib_capture(text, text, text, text) to anon, authenticated;\n";
 var CAPS={key:null,err:'',busy:false};
@@ -1423,15 +1450,7 @@ function capHtml(){
   if(!(window.ACCT&&ACCT.on))return '<p class="sub">سجّل دخولك أول عشان يتفعّل الحفظ السريع.</p>';
   if(CAPS.err==='missing')return '<p>الحفظ السريع يحتاج خطوة وحدة تسويها مرة واحدة فقط:</p><ol><li>اضغط «نسخ الكود».</li><li>افتح Supabase ← SQL Editor.</li><li>الصق الكود واضغط Run.</li><li>ارجع هنا واضغط «تحقق».</li></ol><div class="pills"><button class="b pri" data-cap="sql">نسخ الكود</button><a class="b" href="https://supabase.com/dashboard/project/vqecqpgounmgsuhygtxv/sql/new" target="_blank" rel="noopener">فتح Supabase</a><button class="b" data-cap="chk">تحقق</button></div>';
   if(!CAPS.key)return '<p class="sub">'+(CAPS.err&&CAPS.err!=='load'?esc(CAPS.err):'جاري التجهيز…')+'</p>';
-  return '<p class="sub">رابطك الخاص (لا تعطيه أحد، أي واحد معه الرابط يقدر يضيف لمكتبتك):</p>'
-   +'<input type="text" readonly dir="ltr" value="'+esc(capLink())+'" onclick="this.select()" style="width:100%;margin:0 0 10px">'
-   +'<div class="pills"><button class="b pri" data-cap="cp">نسخ الرابط</button><button class="b" data-cap="mk">نسخ زر للكمبيوتر</button><button class="b" data-cap="new">مفتاح جديد</button></div>'
-   +'<h3 style="margin:14px 0 8px;font-size:15px">من الآيفون / الآيباد</h3>'
-   +'<p class="sub"><b>الأسهل بدون أي إعداد:</b> انسخ الرابط من تويتر (مشاركة ← نسخ)، افتح مكتبتي، اضغط <b>+</b> ثم <b>«لصق وحفظ من الحافظة»</b>. هذا كل شي.</p>'
-   +'<p class="sub"><b>أسرع (اختصار في ورقة المشاركة):</b> أبل ما تسمح بتركيبه عنك، لكنه إجراء واحد:</p>'
-   +'<ol class="capol"><li>اضغط «نسخ الرابط» فوق.</li>'
-   +'<li>في «الاختصارات» أضف إجراء <b>الحصول على محتويات عنوان URL</b> (اكتب «محتويات» في البحث)، والصق الرابط فيه، ثم أضف بعد <b>u=</b> المتغير <b>«مدخلات الاختصار»</b>.</li>'
-   +'<li>اضغط <b>(i)</b> ← فعّل <b>«إظهار في ورقة المشاركة»</b> ← سمّه «مكتبتي».</li></ol>';
+  return '<div class="pills"><a class="b pri" href="'+CSHORT+'" target="_blank" rel="noopener">إضافة الاختصار إلى جهازي</a><button class="b" data-cap="key">نسخ مفتاحي</button></div>';
 }
 async function capLoad(){
   const A=window.ACCT;if(!(A&&A.on&&A.user)||CAPS.busy||CAPS.key)return;CAPS.busy=true;
@@ -1448,23 +1467,14 @@ function capAfter(){try{if(document.getElementById('capbox')){capDraw();capLoad(
 document.addEventListener('click',async e=>{
   const b=e.target.closest('[data-cap]');if(!b)return;const k=b.dataset.cap;
   const cp=async t=>{try{await navigator.clipboard.writeText(t);toast('تم النسخ')}catch(x){toast('تعذر النسخ')}};
-  if(k==='paste'){try{closeMenu()}catch(_){}return capPaste()}
   if(k==='sql')return cp(CSQL);
   if(k==='cp')return cp(capLink());
+  if(k==='key')return cp(CAPS.key||'')
   if(k==='mk')return cp(capMark());
   if(k==='chk'){CAPS.err='';CAPS.key=null;capDraw();return capLoad()}
   if(k==='new'){const A=window.ACCT;try{await A.sb.from('lib_capture_keys').delete().eq('user_id',A.user.id);CAPS.key=null;capDraw();await capLoad();toast('تم إنشاء مفتاح جديد، حدّث الاختصار بالرابط الجديد')}catch(x){toast('تعذر')}}
 });
 
-async function capPaste(){
-  let t='';
-  try{t=await navigator.clipboard.readText()}catch(e){return toast('اسمح باللصق لما يطلع لك، أو انسخ الرابط أول')}
-  if(!t||!t.trim())return toast('الحافظة فاضية. انسخ الرابط أول');
-  if(!CAPS.key)await capLoad();
-  if(!CAPS.key)return toast(CAPS.err==='missing'?'فعّل الحفظ السريع من الإعدادات أول (مرة وحدة)':'سجّل دخولك أول');
-  toast('جاري الحفظ…');
-  try{const r=await fetch(capLink()+encodeURIComponent(t.trim()));const x=await r.text();toast(x.slice(0,100));if(window.ACCT&&ACCT.reload)ACCT.reload()}catch(e){toast('تعذر الحفظ، تأكد من الاتصال')}
-}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&window.ACCT&&ACCT.on&&ACCT.reload)ACCT.reload()});
 
 /* ===== الشريط الجانبي ===== */
