@@ -676,6 +676,49 @@ body .card .ct,body .card h3{font-size:15px}
 body .card .tag,body .card .tg{font-size:11px;padding:2px 8px}
 body .sub,body .hd0 p{font-size:13px}
 }
+/* الجوال: كل شي مربع ومتناسق */
+@media (max-width:820px){
+body .fcs{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px;align-items:stretch}
+body .fcs>.fo{aspect-ratio:1/1;min-height:0!important;height:auto;padding:8px 6px 10px;justify-content:center;gap:0}
+body .fcs>.fo{position:relative;min-width:0;overflow:hidden;display:flex!important;flex-direction:column!important;justify-content:flex-end!important;align-items:center!important;padding:0 6px 10px}
+body .fo .fa{position:absolute!important;top:8px;left:0;right:0;width:200px;margin:0 auto;transform:scale(.44);transform-origin:50% 0;zoom:1}
+body .fo .fb2{gap:1px}
+body .fo .fb2 b{margin-top:0;font-size:14px;line-height:1.3;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body .fo .fb2 small{font-size:11.5px}
+body .fcs>.fo.nw{aspect-ratio:1/1;min-height:0!important;justify-content:center!important;padding:0}
+body .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:stretch}
+body .grid>.card:not(.sk){min-width:0;width:100%;box-sizing:border-box}
+body .grid .ho>span:last-child{display:none}
+body .grid .cv{height:56px;border-radius:20px 20px 0 0}
+body .grid .cb{margin-top:-18px;flex:1;min-height:0}
+body .grid .cbb{padding:10px 11px 9px;border-radius:20px;min-height:0}
+body .grid .cmo{top:6px;inset-inline-end:6px;width:30px;height:30px;font-size:15px}
+body .grid .cm{font-size:11.5px}
+body .grid .cm span:first-child,body .grid .cm i,body .grid .cm span:nth-child(n+4){display:none}
+body .grid .cbb h3{margin:4px 0 6px;font-size:13.5px;line-height:1.4;-webkit-line-clamp:2}
+body .grid .cbb p,body .grid .cbb .file,body .grid .cbb .atts,body .grid .cbb .tags{display:none}
+body .grid .cf{padding-top:7px;gap:6px}
+body .grid .hi{width:22px;height:22px;font-size:10.5px}
+body .grid .ho{font-size:11px;gap:5px}
+body .grid .go2{width:28px;height:28px}
+body .grid .star{padding:0 2px;font-size:15px}
+body .grid .card.sk{height:150px}
+}
+/* المجلدات: بدون إطار، تصميم الملف فقط (ايباد + جوال) */
+@media (max-width:1280px){
+body .fcs>.fo,body .fcs>.fo:hover,body .fcs>.fo:focus-visible{background:none!important;border:0!important;box-shadow:none!important;border-radius:18px}
+body .fcs>.fo:hover{background:color-mix(in srgb,var(--ink) 4%,transparent)!important}
+}
+@media (max-width:820px){
+body .fcs{gap:6px 4px}
+body .fcs>.fo{aspect-ratio:auto!important;position:static;display:flex!important;flex-direction:column!important;justify-content:flex-start!important;align-items:center!important;padding:6px 0 12px;overflow:visible;min-height:0!important}
+body .fo .fa{position:relative!important;left:auto;right:auto;top:auto;width:200px!important;max-width:none!important;height:150px;margin:0 0 -51px;transform:scale(.66);transform-origin:50% 0;flex:none}
+body .fcs>.fo{padding-bottom:6px}
+body .fo .fb2{margin-top:0}
+body .fo .fb2 b{font-size:15px}
+body .fo .fb2 small{font-size:12.5px}
+body .fcs>.fo.nw{border:1.5px dashed var(--line)!important;aspect-ratio:4/3!important;justify-content:center!important;margin:6px 8px;padding:0;min-height:0!important}
+}
 </style>
 <style id="ms-css">
 .msv,#ms-d{--mbg:#f4f4f5;--mcard:#fff;--mfld:#f2f2f3;--mtx:#0e0e10;--mmu:#8e8e93;--mbl:#2a5cf5;--mlm:#c8f000;--mon:#5f8a00;--monb:rgba(190,235,0,.16);--mbtn:#fff;--msh:0 1px 2px rgba(0,0,0,.04),0 14px 30px -20px rgba(0,0,0,.28);--mln:rgba(0,0,0,.08)}
@@ -691,7 +734,7 @@ body .sub,body .hd0 p{font-size:13px}
 .mshd>h1{flex:1}
 .msbtn{flex:none;width:46px;height:46px;border-radius:50%!important;display:grid!important;place-items:center;background:var(--mbtn)!important;box-shadow:var(--msh);color:var(--mtx)}
 .msbtn.ghost{visibility:hidden}
-.msh3{display:flex;align-items:baseline;justify-content:space-between;margin:20px 4px 10px}.msh3.b{margin-top:22px}
+.msh3{display:flex;align-items:baseline;justify-content:space-between;margin:20px 4px 10px}.msh3.lb{margin-top:22px}
 .msh3 h2{margin:0;font-size:19px;font-weight:700}
 .msadd{color:var(--mmu)!important;font-size:15px}
 .mschips{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 8px;margin:0 -16px;padding-inline:16px;scrollbar-width:none}.mschips::-webkit-scrollbar{display:none}
@@ -742,6 +785,15 @@ body:has(#msroot) #sech{display:none!important}
 .msv textarea:focus-visible,.msv input:focus-visible,#ms-d input:focus-visible,#ms-d textarea:focus-visible,.msv textarea:focus,.msv input:focus,#ms-d input:focus,#ms-d textarea:focus{outline:0!important;box-shadow:none!important;border:0!important}
 .msgrp .msbp{background:var(--mcard)!important}
 #ms-d .msbtn:focus-visible{outline:0!important}
+.mshm{display:block}
+@media (min-width:700px){
+.msv{max-width:1040px;padding:10px 32px 110px}
+.mshm{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:28px;align-items:start}
+.mshm .mscol:nth-child(2) .msh3{margin-top:20px}
+.mshm .mslist{min-height:240px}
+.msnav{max-width:560px;width:100%;margin-inline:auto}
+.msv:has(.msfeed){max-width:760px}
+}
 /* المحادثة */
 .msfeed{display:grid;gap:12px;padding:10px 0 24px;align-content:start;min-height:40vh}
 .msb2{display:grid;gap:4px;max-width:84%}.msb2.me{justify-self:start}.msb2.th{justify-self:end}
@@ -1666,16 +1718,16 @@ function msHome(){
   const un=msUnread(),cs=[...MS.con].filter(id=>MS.ppl[id]);
   const F=[['all','المحادثات','chat'],['grp','القروبات','people'],['dm','الأشخاص','user']];
   return '<div class="mshd"><span class="msbtn ghost"></span><h1>الرسائل</h1><button class="msbtn" type="button" data-ms="code" aria-label="المزيد">'+I('dots',20)+'</button></div>'
-  +'<div class="msh3"><h2>الأخيرة</h2><button class="msadd" type="button" data-ms="new">+ إضافة</button></div>'
+  +'<div class="mshm"><div class="mscol">'+'<div class="msh3"><h2>الأخيرة</h2><button class="msadd" type="button" data-ms="new">+ إضافة</button></div>'
   +'<div class="mschips" id="mschips">'+msChips()+'</div>'
   +'<div class="mscard msfind"><form data-msform="find" class="msfield">'+I('key',22)+'<input id="ms-code" placeholder="كود صديقك…" maxlength="8" autocapitalize="characters" autocomplete="off" spellcheck="false" dir="ltr" aria-label="كود صديقك"><button class="msgo" type="submit" aria-label="إضافة">'+I('fwd',22)+'</button></form>'
   +(MS.codeErr?'<p class="mserr">'+esc(MS.codeErr)+'</p>':'')
   +'<div class="msppl">'+cs.map(id=>'<button type="button" class="msper" data-msc="'+esc(id)+'">'+msAv(id,64)+'<b>'+esc(msNm(id))+'</b></button>').join('')+'<button type="button" class="msplus" data-ms="new" aria-label="إضافة">'+I('plus',22)+'</button></div></div>'
   +'<div class="mstiles"><button type="button" class="mstile" data-ms="funr"><span class="msico">'+I('inbox',24)+(un?'<i class="msdot"></i>':'')+'</span><b>الوارد</b></button><button type="button" class="mstile" data-ms="newg"><span class="msico">'+I('people',24)+'</span><b>قروب جديد</b></button><button type="button" class="mstile" data-ms="code"><svg class="msring" viewBox="0 0 48 48" width="62" height="62" aria-hidden="true"><circle cx="24" cy="24" r="19" fill="none" stroke="currentColor" stroke-width="5" opacity=".18"/><path d="M24 5a19 19 0 0116.4 9.5" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" opacity=".55"/></svg><b>كودي</b></button></div>'
-  +'<div class="msh3 b"><h2>'+(MS.flt==='unread'?'غير المقروءة':'المحادثات')+'</h2>'+(MS.flt==='unread'?'<button class="msadd" type="button" data-ms="fall">الكل</button>':'')+'</div>'
+  +'</div><div class="mscol">'+'<div class="msh3 lb"><h2>'+(MS.flt==='unread'?'غير المقروءة':'المحادثات')+'</h2>'+(MS.flt==='unread'?'<button class="msadd" type="button" data-ms="fall">الكل</button>':'')+'</div>'
   +(MS.srch?'<div class="msfield sq">'+I('search',20)+'<input id="ms-sq" type="search" placeholder="ابحث في المحادثات" value="'+esc(MS.q)+'" autocomplete="off"></div>':'')
   +'<div class="mscard mslist" id="mslist">'+msList()+'</div>'
-  +'<nav class="msnav" aria-label="تصفية"><div class="msnp">'+F.map(f=>'<button type="button" class="msnb'+(MS.flt===f[0]?' on':'')+'" data-flt="'+f[0]+'">'+I(f[2],24)+'<span>'+f[1]+'</span></button>').join('')+'</div><button type="button" class="mssr'+(MS.srch?' on':'')+'" data-ms="srch" aria-label="بحث">'+I('search',24)+'</button></nav>';
+  +'</div></div>'+'<nav class="msnav" aria-label="تصفية"><div class="msnp">'+F.map(f=>'<button type="button" class="msnb'+(MS.flt===f[0]?' on':'')+'" data-flt="'+f[0]+'">'+I(f[2],24)+'<span>'+f[1]+'</span></button>').join('')+'</div><button type="button" class="mssr'+(MS.srch?' on':'')+'" data-ms="srch" aria-label="بحث">'+I('search',24)+'</button></nav>';
 }
 
 /* ---------- المحادثة ---------- */
