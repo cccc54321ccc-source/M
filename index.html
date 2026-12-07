@@ -708,6 +708,7 @@ main{margin:8px;margin-inline-start:0;border-radius:26px;min-height:calc(100dvh 
 .nv .ubd,.ubd{position:absolute;top:-2px;inset-inline-end:-2px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#ef4444!important;color:#fff!important;line-height:20px!important;font-size:11px!important;font:700 11px/18px system-ui;font-style:normal;text-align:center;box-shadow:0 0 0 2px var(--cap)}
 @media (max-width:820px){.msc{padding:14px;gap:10px}.msa{width:38px;height:38px}.msst{margin-inline-start:0}}
 </style>
+<style id="cap-css">.capol{margin:0 0 10px;padding-inline-start:20px;line-height:1.9;color:var(--ink)}.capol b{font-weight:700}#capbox input[type=text]{padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--sf);color:var(--ink);font:13px ui-monospace,monospace}</style>
 <style id="sv-css">
 /* تقسيم الشاشة */
 #svw{position:fixed;inset:0;z-index:12;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);padding-top:env(safe-area-inset-top,0px)}
@@ -1158,7 +1159,7 @@ function render(){
   $('#ih').hidden=!fdShow;$('#ic').textContent=list.length;
   const L=$('#list');L.className=view;
   L.innerHTML=!loaded?'<div class="card sk"></div>'.repeat(3):list.length?list.map(card).join(''):empty();
-  hydrate();msAfter();
+  hydrate();msAfter();capAfter();
 }
 
 function openForm(it,ty){
@@ -1374,7 +1375,7 @@ applyTh();try{setAc(+localStorage.getItem('skills-lib-ac')||0)}catch(e){}render(
 // بعد ما تسوي الاختصار مرة وحدة وتنسخ رابط iCloud حقه، الصقه هنا بين علامتي الاقتباس
 const SHORTCUT_URL='';
 const siteLink=()=>location.origin+location.pathname+'?add=';
-function shareCard(){return '<div class="set"><h3>الإضافة من المشاركة</h3><p class="sub">احفظ أي رابط من تويتر أو أي تطبيق بدون ما تفتح الموقع: تشارك، تكتب الاسم، تختار النوع، ويتحفظ.</p><div class="pills"><button class="b pri" data-sc="run">تشغيل</button>'+(window.ACCT&&ACCT.on?'<button class="b" data-sc="cp-key">نسخ مفتاحي</button>':'')+'</div></div>'}
+function shareCard(){return '<div class="set"><h3>الحفظ السريع من المشاركة</h3><p class="sub">شفت رابط أو نص في تويتر أو أي تطبيق؟ شاركه لمكتبتي وينحفظ على طول بدون ما تفتح الموقع.</p><div id="capbox"></div></div>'}
 function shModal(manual){
   let m=$('#shm');if(!m){m=document.createElement('div');m.id='shm';document.body.appendChild(m)}
   m.innerHTML='<div class="cd" dir="rtl"><h2>الإضافة من المشاركة</h2>'+(manual
@@ -1398,7 +1399,7 @@ document.addEventListener('click',e=>{
   if(window.ACCT)await ACCT.ready;
   await new Promise(r=>setTimeout(r,1500));
   try{localStorage.setItem('skills-lib-share-seen','1')}catch(e){}
-  shModal(false);
+  /* العرض التلقائي أُلغي */
 })();
 // استقبال رابط من زر المشاركة (Shortcuts أو ?add=الرابط): يفتح نموذج الإضافة والرابط جاهز
 (async()=>{
@@ -1411,6 +1412,49 @@ document.addEventListener('click',e=>{
   try{history.replaceState(null,'',location.pathname)}catch(e){}
   setTimeout(()=>$('#n').focus(),150);
 })();
+/* ===== الحفظ السريع من المشاركة ===== */
+var CAPU='https://library-frame.vercel.app/api/save';
+var CSQL="-- مكتبتي: تفعيل الحفظ السريع من زر المشاركة (شغّله مرة وحدة)\ncreate table if not exists public.lib_capture_keys (\n  user_id uuid primary key references auth.users(id) on delete cascade,\n  key text not null unique default encode(gen_random_bytes(16), 'hex'),\n  created_at timestamptz default now()\n);\nalter table public.lib_capture_keys enable row level security;\ndrop policy if exists \"lib_ck_sel\" on public.lib_capture_keys;\ndrop policy if exists \"lib_ck_ins\" on public.lib_capture_keys;\ndrop policy if exists \"lib_ck_del\" on public.lib_capture_keys;\ncreate policy \"lib_ck_sel\" on public.lib_capture_keys for select to authenticated using (user_id = auth.uid());\ncreate policy \"lib_ck_ins\" on public.lib_capture_keys for insert to authenticated with check (user_id = auth.uid());\ncreate policy \"lib_ck_del\" on public.lib_capture_keys for delete to authenticated using (user_id = auth.uid());\n\ncreate or replace function public.lib_capture(k text, nm text, lk text, nt text) returns text\nlanguage plpgsql security definer set search_path = public as $$\ndeclare uid uuid; nid text;\nbegin\n  select user_id into uid from public.lib_capture_keys where key = k;\n  if uid is null then raise exception 'bad_key'; end if;\n  nid := to_char(clock_timestamp(), 'YYYYMMDDHH24MISSMS') || substr(md5(random()::text), 1, 4);\n  insert into public.lib_items (id, user_id, data, updated_at)\n  values (nid, uid, jsonb_build_object(\n    'name', left(coalesce(nullif(nm, ''), lk, 'بدون اسم'), 120),\n    'type', 'أخرى',\n    'link', left(coalesce(lk, ''), 2000),\n    'file', '',\n    'tags', jsonb_build_array('وارد'),\n    'notes', left(coalesce(nt, ''), 1500),\n    'ts', (extract(epoch from clock_timestamp()) * 1000)::bigint,\n    'fav', false,\n    'opens', 0), now());\n  return nid;\nend $$;\nrevoke all on function public.lib_capture(text, text, text, text) from public;\ngrant execute on function public.lib_capture(text, text, text, text) to anon, authenticated;\n";
+var CAPS={key:null,err:'',busy:false};
+function capLink(){return CAPU+'?k='+(CAPS.key||'')}
+function capMark(){return "javascript:(function(){window.open('"+capLink()+"&u='+encodeURIComponent(document.title+' '+location.href),'q','width=380,height=160')})()"}
+function capHtml(){
+  if(!(window.ACCT&&ACCT.on))return '<p class="sub">سجّل دخولك أول عشان يتفعّل الحفظ السريع.</p>';
+  if(CAPS.err==='missing')return '<p>الحفظ السريع يحتاج خطوة وحدة تسويها مرة واحدة فقط:</p><ol><li>اضغط «نسخ الكود».</li><li>افتح Supabase ← SQL Editor.</li><li>الصق الكود واضغط Run.</li><li>ارجع هنا واضغط «تحقق».</li></ol><div class="pills"><button class="b pri" data-cap="sql">نسخ الكود</button><a class="b" href="https://supabase.com/dashboard/project/vqecqpgounmgsuhygtxv/sql/new" target="_blank" rel="noopener">فتح Supabase</a><button class="b" data-cap="chk">تحقق</button></div>';
+  if(!CAPS.key)return '<p class="sub">'+(CAPS.err&&CAPS.err!=='load'?esc(CAPS.err):'جاري التجهيز…')+'</p>';
+  return '<p class="sub">رابطك الخاص (لا تعطيه أحد، أي واحد معه الرابط يقدر يضيف لمكتبتك):</p>'
+   +'<input type="text" readonly dir="ltr" value="'+esc(capLink())+'" onclick="this.select()" style="width:100%;margin:0 0 10px">'
+   +'<div class="pills"><button class="b pri" data-cap="cp">نسخ الرابط</button><button class="b" data-cap="mk">نسخ زر للكمبيوتر</button><button class="b" data-cap="new">مفتاح جديد</button></div>'
+   +'<h3 style="margin:14px 0 8px;font-size:15px">تجهيز الآيفون / الآيباد (مرة وحدة)</h3>'
+   +'<ol class="capol"><li>افتح تطبيق «الاختصارات» واضغط <b>+</b>، وسمّه «مكتبتي».</li>'
+   +'<li>اضغط <b>(i)</b> وفعّل «إظهار في ورقة المشاركة»، واختر «الروابط» و«النص» فقط.</li>'
+   +'<li>أضف إجراء «الحصول على محتوى عنوان URL»، والصق فيه الرابط اللي نسخته فوق.</li>'
+   +'<li>اضغط السهم عليه: الطريقة <b>POST</b>، نص الطلب <b>نموذج</b>، أضف حقل <b>نص</b> اسمه <b>u</b> وقيمته «مدخلات الاختصار».</li>'
+   +'<li>أضف إجراء «عرض إشعار» وخله يعرض «محتوى عنوان URL».</li></ol>'
+   +'<p class="sub">بعدها من تويتر أو أي تطبيق: مشاركة ← مكتبتي. ينحفظ على طول باسمه ووصفه ووسم «وارد»، وتلقاه بالمكتبة.</p>';
+}
+async function capLoad(){
+  const A=window.ACCT;if(!(A&&A.on&&A.user)||CAPS.busy||CAPS.key)return;CAPS.busy=true;
+  try{
+    let r=await A.sb.from('lib_capture_keys').select('key').maybeSingle();
+    if(r.error)throw r.error;
+    if(!r.data){r=await A.sb.from('lib_capture_keys').insert({user_id:A.user.id}).select('key').single();if(r.error)throw r.error}
+    CAPS.key=r.data.key;CAPS.err='';
+  }catch(e){CAPS.err=/42P01|PGRST20[45]|does not exist|schema cache|relation/i.test((e&&(e.code+' '+e.message))||'')?'missing':(e&&e.message)||'load'}
+  CAPS.busy=false;capDraw();
+}
+function capDraw(){const b=document.getElementById('capbox');if(b)b.innerHTML=capHtml()}
+function capAfter(){try{if(document.getElementById('capbox')){capDraw();capLoad()}}catch(_){}}
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('[data-cap]');if(!b)return;const k=b.dataset.cap;
+  const cp=async t=>{try{await navigator.clipboard.writeText(t);toast('تم النسخ')}catch(x){toast('تعذر النسخ')}};
+  if(k==='sql')return cp(CSQL);
+  if(k==='cp')return cp(capLink());
+  if(k==='mk')return cp(capMark());
+  if(k==='chk'){CAPS.err='';CAPS.key=null;capDraw();return capLoad()}
+  if(k==='new'){const A=window.ACCT;try{await A.sb.from('lib_capture_keys').delete().eq('user_id',A.user.id);CAPS.key=null;capDraw();await capLoad();toast('تم إنشاء مفتاح جديد، حدّث الاختصار بالرابط الجديد')}catch(x){toast('تعذر')}}
+});
+
 /* ===== الشريط الجانبي ===== */
 try{if(localStorage.getItem('skills-lib-sc')==='1')document.body.classList.add('sc')}catch(_){}
 document.addEventListener('click',e=>{
