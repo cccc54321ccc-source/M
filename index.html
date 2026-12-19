@@ -1022,7 +1022,7 @@ body.msfull #sx{padding:0!important;margin:0!important}
 .msv.ph .mstile{height:118px}.msv.ph .msper{width:66px}
 .msv.ph .mshd{flex:none}
 </style>
-<style id="cap-css">.capol{margin:0 0 10px;padding-inline-start:20px;line-height:1.9;color:var(--ink)}.capol b{font-weight:700}#capbox input[type=text]{padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--sf);color:var(--ink);font:13px ui-monospace,monospace}</style>
+<style id="cap-css">.capol{margin:0 0 10px;padding-inline-start:20px;line-height:1.9;color:var(--ink)}.capol b{font-weight:700}#capbox input[type=text]{padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--sf);color:var(--ink);font:13px ui-monospace,monospace}#dlg.qs-ft label:has(#t),#dlg.qs-ft #tp{display:none}#dlg.qs-an label:has(#n){display:none}</style>
 <style id="sv-css">
 /* تقسيم الشاشة */
 #svw{position:fixed;inset:0;z-index:12;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);padding-top:env(safe-area-inset-top,0px)}
@@ -1722,47 +1722,60 @@ document.addEventListener('click',e=>{
   const m=raw.match(/https?:\/\/[^\s]+/);if(!m)return;
   if(window.ACCT)await ACCT.ready;
   await new Promise(r=>setTimeout(r,700));
-  openForm();$('#l').value=m[0];
-  const t=(q.get('title')||'').trim();if(t)$('#n').value=t.slice(0,120);
   try{history.replaceState(null,'',location.pathname)}catch(e){}
-  setTimeout(()=>$('#n').focus(),150);
+  qsOpen(m[0],q,raw);
 })();
-/* ===== الحفظ السريع من المشاركة ===== */
-var CSHORT='';
-var CAPU='https://library-frame.vercel.app/api/save';
+/* ===== الحفظ السريع من المشاركة (بدون مفتاح: يحفظ في حساب الشخص نفسه) ===== */
 var CSQL="-- مكتبتي: تفعيل الحفظ السريع من زر المشاركة (شغّله مرة وحدة)\ncreate table if not exists public.lib_capture_keys (\n  user_id uuid primary key references auth.users(id) on delete cascade,\n  key text not null unique default encode(gen_random_bytes(16), 'hex'),\n  created_at timestamptz default now()\n);\nalter table public.lib_capture_keys enable row level security;\ndrop policy if exists \"lib_ck_sel\" on public.lib_capture_keys;\ndrop policy if exists \"lib_ck_ins\" on public.lib_capture_keys;\ndrop policy if exists \"lib_ck_del\" on public.lib_capture_keys;\ncreate policy \"lib_ck_sel\" on public.lib_capture_keys for select to authenticated using (user_id = auth.uid());\ncreate policy \"lib_ck_ins\" on public.lib_capture_keys for insert to authenticated with check (user_id = auth.uid());\ncreate policy \"lib_ck_del\" on public.lib_capture_keys for delete to authenticated using (user_id = auth.uid());\n\ncreate or replace function public.lib_capture(k text, nm text, lk text, nt text) returns text\nlanguage plpgsql security definer set search_path = public as $$\ndeclare uid uuid; nid text;\nbegin\n  select user_id into uid from public.lib_capture_keys where key = k;\n  if uid is null then raise exception 'bad_key'; end if;\n  nid := to_char(clock_timestamp(), 'YYYYMMDDHH24MISSMS') || substr(md5(random()::text), 1, 4);\n  insert into public.lib_items (id, user_id, data, updated_at)\n  values (nid, uid, jsonb_build_object(\n    'name', left(coalesce(nullif(nm, ''), lk, 'بدون اسم'), 120),\n    'type', 'أخرى',\n    'link', left(coalesce(lk, ''), 2000),\n    'file', '',\n    'tags', jsonb_build_array('وارد'),\n    'notes', left(coalesce(nt, ''), 1500),\n    'ts', (extract(epoch from clock_timestamp()) * 1000)::bigint,\n    'fav', false,\n    'opens', 0), now());\n  return nid;\nend $$;\nrevoke all on function public.lib_capture(text, text, text, text) from public;\ngrant execute on function public.lib_capture(text, text, text, text) to anon, authenticated;\n";
-var CAPS={key:null,err:'',busy:false};
-function capLink(){return CAPU+'?k='+(CAPS.key||'')+'&u='}
-function capMark(){return "javascript:(function(){window.open('"+capLink()+"&u='+encodeURIComponent(document.title+' '+location.href),'q','width=380,height=160')})()"}
+var QSK='skills-lib-qs';
+function qsGet(){try{const o=JSON.parse(localStorage.getItem(QSK)||'{}');return{t:o.t||'ask',n:o.n==='auto'?'auto':'ask'}}catch(_){return{t:'ask',n:'ask'}}}
+function qsSet(o){try{localStorage.setItem(QSK,JSON.stringify(o))}catch(_){}}
+function qsSite(){return location.origin+location.pathname+'?add='}
 function capHtml(){
   if(!(window.ACCT&&ACCT.on))return '<p class="sub">سجّل دخولك أول عشان يتفعّل الحفظ السريع.</p>';
-  if(CAPS.err==='missing')return '<p>الحفظ السريع يحتاج خطوة وحدة تسويها مرة واحدة فقط:</p><ol><li>اضغط «نسخ الكود».</li><li>افتح Supabase ← SQL Editor.</li><li>الصق الكود واضغط Run.</li><li>ارجع هنا واضغط «تحقق».</li></ol><div class="pills"><button class="b pri" data-cap="sql">نسخ الكود</button><a class="b" href="https://supabase.com/dashboard/project/vqecqpgounmgsuhygtxv/sql/new" target="_blank" rel="noopener">فتح Supabase</a><button class="b" data-cap="chk">تحقق</button></div>';
-  if(!CAPS.key)return '<p class="sub">'+(CAPS.err&&CAPS.err!=='load'?esc(CAPS.err):'جاري التجهيز…')+'</p>';
-  return '<p class="sub">كل شخص له مفتاح خاص فيه، وكل شي يُحفظ بالاختصار ينزل في حسابه هو بس.'+(CSHORT?'':' الاختصار الجاهز يطلب منك مفتاحك أول ما تضيفه (انسخه من الزر تحت واللصقه).')+'</p><div class="pills">'+(CSHORT?'<a class="b pri" href="'+CSHORT+'" target="_blank" rel="noopener">إضافة الاختصار إلى جهازي</a>':'')+'<button class="b pri" data-cap="key">نسخ مفتاحي</button><button class="b" data-cap="new">مفتاح جديد</button></div>';
-}
-async function capLoad(){
-  const A=window.ACCT;if(!(A&&A.on&&A.user)||CAPS.busy||CAPS.key)return;CAPS.busy=true;
-  try{
-    let r=await A.sb.from('lib_capture_keys').select('key').maybeSingle();
-    if(r.error)throw r.error;
-    if(!r.data){r=await A.sb.from('lib_capture_keys').insert({user_id:A.user.id}).select('key').single();if(r.error)throw r.error}
-    CAPS.key=r.data.key;CAPS.err='';
-  }catch(e){CAPS.err=/42P01|PGRST20[45]|does not exist|schema cache|relation/i.test((e&&(e.code+' '+e.message))||'')?'missing':(e&&e.message)||'load'}
-  CAPS.busy=false;capDraw();
+  const s=qsGet(),types=[...new Set([...DEF,...items.map(i=>i.type)])].filter(Boolean);
+  const tp=[['ask','أسألني كل مرة'],...types.map(t=>[t,t])];
+  const pill=(attr,k,l,on)=>'<button type="button" class="b'+(on?' pri':'')+'" '+attr+'="'+esc(k)+'">'+esc(l)+'</button>';
+  return '<p class="sub">كل شخص يحفظ في حسابه هو، لأن الاختصار يفتح الموقع وأنت مسجّل دخولك.</p>'
+  +'<h4 style="margin:12px 0 6px;font-size:14px">نوع العنصر لما تحفظ</h4><div class="pills">'+tp.map(x=>pill('data-qst',x[0],x[1],s.t===x[0])).join('')+'</div>'
+  +'<p class="sub" style="margin:6px 0 0">«أسألني» يطلع لك خيارات النوع (مهارة، موقع، أداة، أخرى…). واختيار نوع معيّن يعني أي شي تحفظه ينحفظ بهذا النوع بدون أسئلة.</p>'
+  +'<h4 style="margin:14px 0 6px;font-size:14px">الاسم</h4><div class="pills">'+pill('data-qsn','ask','أكتب الاسم بنفسي',s.n==='ask')+pill('data-qsn','auto','تلقائي (من عنوان الرابط)',s.n==='auto')+'</div>'
+  +'<p class="sub" style="margin:6px 0 0">لو اخترت نوع معيّن + اسم تلقائي، الحفظ يصير مباشرة بدون أي نافذة.</p>'
+  +'<h4 style="margin:14px 0 6px;font-size:14px">سوّ الاختصار مرة وحدة (3 إجراءات)</h4>'
+  +'<ol class="capol"><li>تطبيق «الاختصارات» ← + ← سمّه «مكتبتي»، ومن (i) فعّل «إظهار في ورقة المشاركة» مع الروابط والنص.</li>'
+  +'<li>أضف إجراء <b>ترميز URL</b> على «مدخلات الاختصار».</li>'
+  +'<li>أضف إجراء <b>نص</b> والصق فيه رابط الموقع (الزر تحت) ثم بعده المتغير «النص المرمّز».</li>'
+  +'<li>أضف إجراء <b>فتح عناوين URL</b> على هذا النص.</li></ol>'
+  +'<div class="pills"><button type="button" class="b pri" data-cap="site">نسخ رابط الموقع للاختصار</button><button type="button" class="b" data-cap="revoke">إلغاء الاختصار القديم (المفتاح)</button></div>'
+  +'<p class="sub" style="margin-top:6px">الاختصار القديم كان يحمل مفتاح صاحبه، فأي أحد يضيفه يحفظ عند صاحب المفتاح. «إلغاء الاختصار القديم» يوقفه كلياً.</p>';
 }
 function capDraw(){const b=document.getElementById('capbox');if(b)b.innerHTML=capHtml()}
-function capAfter(){try{if(document.getElementById('capbox')){capDraw();capLoad()}}catch(_){}}
+function capAfter(){try{if(document.getElementById('capbox'))capDraw()}catch(_){}}
+function qsName(link,raw,title){
+  let t=(title||'').trim();
+  if(!t){t=String(raw||'').replace(link,' ').replace(/https?:\/\/\S+/g,' ').replace(/\s+/g,' ').trim()}
+  if(!t){try{const u=new URL(link);const p=decodeURIComponent(u.pathname).replace(/\/+$/,'').split('/').filter(Boolean).pop()||'';t=u.hostname.replace(/^www\./,'')+(p?' - '+p:'')}catch(_){t=link}}
+  return t.slice(0,120);
+}
+async function qsOpen(link,q,raw){
+  const s=qsGet(),fixT=s.t!=='ask',auto=s.n==='auto',d=document.getElementById('dlg');
+  openForm();
+  $('#l').value=link;
+  if(fixT)$('#t').value=disp(s.t);
+  $('#n').value=qsName(link,raw,q&&q.get('title'));
+  d.classList.toggle('qs-ft',fixT);d.classList.toggle('qs-an',auto);
+  if(fixT||auto){d.addEventListener('close',()=>d.classList.remove('qs-ft','qs-an'),{once:true})}
+  if(fixT&&auto){setTimeout(()=>{try{$('#form').requestSubmit();toast('تم الحفظ')}catch(_){}},250);return}
+  setTimeout(()=>{try{(auto?$('#go'):$('#n')).focus()}catch(_){}},150);
+}
 document.addEventListener('click',async e=>{
-  const b=e.target.closest('[data-cap]');if(!b)return;const k=b.dataset.cap;
-  const cp=async t=>{try{await navigator.clipboard.writeText(t);toast('تم النسخ')}catch(x){toast('تعذر النسخ')}};
-  if(k==='sql')return cp(CSQL);
-  if(k==='cp')return cp(capLink());
-  if(k==='key')return cp(CAPS.key||'')
-  if(k==='mk')return cp(capMark());
-  if(k==='chk'){CAPS.err='';CAPS.key=null;capDraw();return capLoad()}
-  if(k==='new'){const A=window.ACCT;try{await A.sb.from('lib_capture_keys').delete().eq('user_id',A.user.id);CAPS.key=null;capDraw();await capLoad();toast('تم إنشاء مفتاح جديد، حدّث الاختصار بالرابط الجديد')}catch(x){toast('تعذر')}}
+  const t=e.target.closest('[data-qst],[data-qsn],[data-cap]');if(!t)return;
+  if(t.dataset.qst!==undefined){const s=qsGet();s.t=t.dataset.qst;qsSet(s);capDraw();return}
+  if(t.dataset.qsn!==undefined){const s=qsGet();s.n=t.dataset.qsn;qsSet(s);capDraw();return}
+  const k=t.dataset.cap;
+  if(k==='site'){try{await navigator.clipboard.writeText(qsSite());toast('تم نسخ رابط الموقع')}catch(x){toast(qsSite())}return}
+  if(k==='revoke'){const A=window.ACCT;try{if(!(A&&A.user))throw 0;const r=await A.sb.from('lib_capture_keys').delete().eq('user_id',A.user.id);if(r.error)throw r.error;toast('تم إلغاء الاختصار القديم')}catch(x){toast('ما فيه مفتاح قديم أو تعذر الإلغاء')}}
 });
-
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&window.ACCT&&ACCT.on&&ACCT.reload)ACCT.reload()});
 
 /* ===== الشريط الجانبي ===== */
