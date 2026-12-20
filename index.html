@@ -1022,7 +1022,16 @@ body.msfull #sx{padding:0!important;margin:0!important}
 .msv.ph .mstile{height:118px}.msv.ph .msper{width:66px}
 .msv.ph .mshd{flex:none}
 </style>
-<style id="cap-css">.capol{margin:0 0 10px;padding-inline-start:20px;line-height:1.9;color:var(--ink)}.capol b{font-weight:700}#capbox input[type=text]{padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--sf);color:var(--ink);font:13px ui-monospace,monospace}#dlg.qs-ft label:has(#t),#dlg.qs-ft #tp{display:none}#dlg.qs-an label:has(#n){display:none}</style>
+<style id="cap-css">.capol{margin:0 0 10px;padding-inline-start:20px;line-height:1.9;color:var(--ink)}.capol b{font-weight:700}#capbox input[type=text]{padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--sf);color:var(--ink);font:13px ui-monospace,monospace}#dlg.qs-ft label:has(#t),#dlg.qs-ft #tp{display:none}#dlg.qs-an label:has(#n){display:none}
+#dlg.qs-q{margin:calc(env(safe-area-inset-top,0px) + 14px) auto auto;max-height:calc(100dvh - 28px)}
+#dlg.qs-q .dbd{display:flex;flex-direction:column;gap:12px}
+#dlg.qs-q label:has(#t),#dlg.qs-q label:has(#l),#dlg.qs-q label:has(#f),#dlg.qs-q .tgpick,#dlg.qs-q label:has(#o),#dlg.qs-q .atsec{display:none}
+#dlg.qs-q #tp{order:-2;display:flex;flex-wrap:wrap;gap:8px}
+#dlg.qs-q #tp::before{content:"النوع";width:100%;font-size:13px;color:var(--mute)}
+#dlg.qs-q label:has(#n){order:-1}
+#dlg.qs-q #tp .pill{padding:10px 18px;font-size:15px;opacity:.75}
+#dlg.qs-q #tp .pill.on{opacity:1;box-shadow:inset 0 0 0 2px currentColor;font-weight:700}
+</style>
 <style id="sv-css">
 /* تقسيم الشاشة */
 #svw{position:fixed;inset:0;z-index:12;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);padding-top:env(safe-area-inset-top,0px)}
@@ -1726,7 +1735,8 @@ document.addEventListener('click',e=>{
   qsOpen(m[0],q,raw);
 })();
 /* ===== الحفظ السريع من المشاركة (بدون مفتاح: يحفظ في حساب الشخص نفسه) ===== */
-var CSQL="-- مكتبتي: تفعيل الحفظ السريع من زر المشاركة (شغّله مرة وحدة)\ncreate table if not exists public.lib_capture_keys (\n  user_id uuid primary key references auth.users(id) on delete cascade,\n  key text not null unique default encode(gen_random_bytes(16), 'hex'),\n  created_at timestamptz default now()\n);\nalter table public.lib_capture_keys enable row level security;\ndrop policy if exists \"lib_ck_sel\" on public.lib_capture_keys;\ndrop policy if exists \"lib_ck_ins\" on public.lib_capture_keys;\ndrop policy if exists \"lib_ck_del\" on public.lib_capture_keys;\ncreate policy \"lib_ck_sel\" on public.lib_capture_keys for select to authenticated using (user_id = auth.uid());\ncreate policy \"lib_ck_ins\" on public.lib_capture_keys for insert to authenticated with check (user_id = auth.uid());\ncreate policy \"lib_ck_del\" on public.lib_capture_keys for delete to authenticated using (user_id = auth.uid());\n\ncreate or replace function public.lib_capture(k text, nm text, lk text, nt text) returns text\nlanguage plpgsql security definer set search_path = public as $$\ndeclare uid uuid; nid text;\nbegin\n  select user_id into uid from public.lib_capture_keys where key = k;\n  if uid is null then raise exception 'bad_key'; end if;\n  nid := to_char(clock_timestamp(), 'YYYYMMDDHH24MISSMS') || substr(md5(random()::text), 1, 4);\n  insert into public.lib_items (id, user_id, data, updated_at)\n  values (nid, uid, jsonb_build_object(\n    'name', left(coalesce(nullif(nm, ''), lk, 'بدون اسم'), 120),\n    'type', 'أخرى',\n    'link', left(coalesce(lk, ''), 2000),\n    'file', '',\n    'tags', jsonb_build_array('وارد'),\n    'notes', left(coalesce(nt, ''), 1500),\n    'ts', (extract(epoch from clock_timestamp()) * 1000)::bigint,\n    'fav', false,\n    'opens', 0), now());\n  return nid;\nend $$;\nrevoke all on function public.lib_capture(text, text, text, text) from public;\ngrant execute on function public.lib_capture(text, text, text, text) to anon, authenticated;\n";
+var CSQL="-- مكتبتي: الحفظ السريع من الاختصار (شغّله مرة وحدة في Supabase > SQL Editor)\ncreate extension if not exists pgcrypto;\ncreate table if not exists public.lib_capture_keys (\n  user_id uuid primary key references auth.users(id) on delete cascade,\n  key text not null unique default encode(gen_random_bytes(16), 'hex'),\n  created_at timestamptz default now()\n);\nalter table public.lib_capture_keys enable row level security;\ndrop policy if exists \"lib_ck_sel\" on public.lib_capture_keys;\ndrop policy if exists \"lib_ck_ins\" on public.lib_capture_keys;\ndrop policy if exists \"lib_ck_del\" on public.lib_capture_keys;\ncreate policy \"lib_ck_sel\" on public.lib_capture_keys for select to authenticated using (user_id = auth.uid());\ncreate policy \"lib_ck_ins\" on public.lib_capture_keys for insert to authenticated with check (user_id = auth.uid());\ncreate policy \"lib_ck_del\" on public.lib_capture_keys for delete to authenticated using (user_id = auth.uid());\n\ncreate or replace function public.lib_save(k text, nm text, lk text, nt text, ty text) returns text\nlanguage plpgsql security definer set search_path = public as $$\ndeclare uid uuid; nid text;\nbegin\n  select user_id into uid from public.lib_capture_keys where key = k;\n  if uid is null then raise exception 'bad_key'; end if;\n  nid := to_char(clock_timestamp(), 'YYYYMMDDHH24MISSMS') || substr(md5(random()::text), 1, 4);\n  insert into public.lib_items (id, user_id, data, updated_at)\n  values (nid, uid, jsonb_build_object(\n    'name', left(coalesce(nullif(nm, ''), lk, 'بدون اسم'), 120),\n    'type', left(coalesce(nullif(trim(ty), ''), 'أخرى'), 40),\n    'link', left(coalesce(lk, ''), 2000),\n    'file', '',\n    'tags', jsonb_build_array('وارد'),\n    'notes', left(coalesce(nt, ''), 1500),\n    'ts', (extract(epoch from clock_timestamp()) * 1000)::bigint,\n    'fav', false,\n    'opens', 0), now());\n  return nid;\nend $$;\nrevoke all on function public.lib_save(text, text, text, text, text) from public;\ngrant execute on function public.lib_save(text, text, text, text, text) to anon, authenticated;\n";
+var CSET=null,CKEY='',CSHORT='',CAPI='https://library-save.vercel.app/api/save';
 var QSK='skills-lib-qs';
 function qsGet(){try{const o=JSON.parse(localStorage.getItem(QSK)||'{}');return{t:o.t||'ask',n:o.n==='auto'?'auto':'ask'}}catch(_){return{t:'ask',n:'ask'}}}
 function qsSet(o){try{localStorage.setItem(QSK,JSON.stringify(o))}catch(_){}}
@@ -1736,21 +1746,25 @@ function capHtml(){
   const s=qsGet(),types=[...new Set([...DEF,...items.map(i=>i.type)])].filter(Boolean);
   const tp=[['ask','أسألني كل مرة'],...types.map(t=>[t,t])];
   const pill=(attr,k,l,on)=>'<button type="button" class="b'+(on?' pri':'')+'" '+attr+'="'+esc(k)+'">'+esc(l)+'</button>';
-  return '<p class="sub">كل شخص يحفظ في حسابه هو، لأن الاختصار يفتح الموقع وأنت مسجّل دخولك.</p>'
-  +'<h4 style="margin:12px 0 6px;font-size:14px">نوع العنصر لما تحفظ</h4><div class="pills">'+tp.map(x=>pill('data-qst',x[0],x[1],s.t===x[0])).join('')+'</div>'
-  +'<p class="sub" style="margin:6px 0 0">«أسألني» يطلع لك خيارات النوع (مهارة، موقع، أداة، أخرى…). واختيار نوع معيّن يعني أي شي تحفظه ينحفظ بهذا النوع بدون أسئلة.</p>'
-  +'<h4 style="margin:14px 0 6px;font-size:14px">الاسم</h4><div class="pills">'+pill('data-qsn','ask','أكتب الاسم بنفسي',s.n==='ask')+pill('data-qsn','auto','تلقائي (من عنوان الرابط)',s.n==='auto')+'</div>'
-  +'<p class="sub" style="margin:6px 0 0">لو اخترت نوع معيّن + اسم تلقائي، الحفظ يصير مباشرة بدون أي نافذة.</p>'
-  +'<h4 style="margin:14px 0 6px;font-size:14px">سوّ الاختصار مرة وحدة (3 إجراءات)</h4>'
-  +'<ol class="capol"><li>تطبيق «الاختصارات» ← + ← سمّه «مكتبتي»، ومن (i) فعّل «إظهار في ورقة المشاركة» مع الروابط والنص.</li>'
-  +'<li>أضف إجراء <b>ترميز URL</b> على «مدخلات الاختصار».</li>'
-  +'<li>أضف إجراء <b>نص</b> والصق فيه رابط الموقع (الزر تحت) ثم بعده المتغير «النص المرمّز».</li>'
-  +'<li>أضف إجراء <b>فتح عناوين URL</b> على هذا النص.</li></ol>'
-  +'<div class="pills"><button type="button" class="b pri" data-cap="site">نسخ رابط الموقع للاختصار</button><button type="button" class="b" data-cap="revoke">إلغاء الاختصار القديم (المفتاح)</button></div>'
-  +'<p class="sub" style="margin-top:6px">الاختصار القديم كان يحمل مفتاح صاحبه، فأي أحد يضيفه يحفظ عند صاحب المفتاح. «إلغاء الاختصار القديم» يوقفه كلياً.</p>';
+  if(CSET===false)return '<h4 style="margin:0 0 6px;font-size:14px">تفعيل الحفظ السريع (مرة وحدة)</h4><p class="sub">اضغط نسخ، افتح Supabase ← SQL Editor، الصق الكود واضغط Run، ثم ارجع هنا وحدّث الصفحة.</p><div class="pills"><button type="button" class="b pri" data-cap="sql">نسخ كود التفعيل</button></div>';
+  return '<p class="sub">الحفظ من الاختصار مباشرة بدون فتح الموقع. كل شخص له مفتاحه الخاص، والعناصر تنحفظ في حسابه هو.</p>'
+  +'<h4 style="margin:12px 0 6px;font-size:14px">مفتاحي</h4>'
+  +'<div class="pills"><button type="button" class="b pri" data-cap="key">'+(CKEY?'نسخ مفتاحي':'تفعيل وإنشاء مفتاحي')+'</button>'+(CKEY?'<button type="button" class="b" data-cap="newkey">مفتاح جديد (يوقف القديم)</button>':'')+'</div>'
+  +'<p class="sub" style="margin:6px 0 0">لا تعطي مفتاحك لأحد. اللي يضيف الاختصار يدخل مفتاحه هو مرة وحدة.</p>'
+  +(CSHORT?'<div class="pills" style="margin-top:12px"><a class="b pri" href="'+CSHORT+'" target="_blank" rel="noopener">إضافة الاختصار للاختصارات</a></div>':'')
+  +'<h4 style="margin:14px 0 6px;font-size:14px">سوّ الاختصار مرة وحدة</h4>'
+  +'<ol class="capol"><li>الاختصارات ← + ← سمّه «مكتبتي»، ومن (i) فعّل «إظهار في ورقة المشاركة» (روابط + نص).</li>'
+  +'<li><b>نص</b>: الصق مفتاحك.</li>'
+  +'<li><b>اختيار من قائمة</b>: مهارة، موقع، أداة، أخرى (احذفه لو تبغا نوع ثابت).</li>'
+  +'<li><b>طلب إدخال</b>: «الاسم» (احذفه لو تبغا اسم تلقائي).</li>'
+  +'<li><b>الحصول على محتويات URL</b> (GET) للرابط: <span dir="ltr" style="word-break:break-all">'+esc(CAPI)+'?k=<i>المفتاح</i>&amp;t=<i>النوع</i>&amp;n=<i>الاسم</i>&amp;u=<i>مدخلات الاختصار</i></span></li>'
+  +'<li><b>إظهار النتيجة</b>.</li></ol>'
+  +'<div class="pills"><button type="button" class="b" data-cap="api">نسخ رابط الحفظ</button></div>';
 }
+async function capChk(){try{const A=window.ACCT;const r=await A.sb.rpc('lib_save',{k:'x',nm:'',lk:'',nt:'',ty:''});const m=JSON.stringify(r.error||{});CSET=!/42883|PGRST202|Could not find|does not exist/i.test(m)}catch(_){CSET=false}capDraw()}
+async function capLoad(){const A=window.ACCT;try{if(!(A&&A.user))return;const r=await A.sb.from('lib_capture_keys').select('key').eq('user_id',A.user.id).maybeSingle();CKEY=(r.data&&r.data.key)||'';capDraw()}catch(_){}}
 function capDraw(){const b=document.getElementById('capbox');if(b)b.innerHTML=capHtml()}
-function capAfter(){try{if(document.getElementById('capbox'))capDraw()}catch(_){}}
+function capAfter(){try{if(document.getElementById('capbox')){capDraw();capLoad();capChk()}}catch(_){}}
 function qsName(link,raw,title){
   let t=(title||'').trim();
   if(!t){t=String(raw||'').replace(link,' ').replace(/https?:\/\/\S+/g,' ').replace(/\s+/g,' ').trim()}
@@ -1763,18 +1777,23 @@ async function qsOpen(link,q,raw){
   $('#l').value=link;
   if(fixT)$('#t').value=disp(s.t);
   $('#n').value=qsName(link,raw,q&&q.get('title'));
-  d.classList.toggle('qs-ft',fixT);d.classList.toggle('qs-an',auto);
-  if(fixT||auto){d.addEventListener('close',()=>d.classList.remove('qs-ft','qs-an'),{once:true})}
+  d.classList.add('qs-q');d.classList.toggle('qs-ft',fixT);d.classList.toggle('qs-an',auto);
+  d.addEventListener('close',()=>d.classList.remove('qs-q','qs-ft','qs-an'),{once:true});
+  qsMark();
   if(fixT&&auto){setTimeout(()=>{try{$('#form').requestSubmit();toast('تم الحفظ')}catch(_){}},250);return}
   setTimeout(()=>{try{(auto?$('#go'):$('#n')).focus()}catch(_){}},150);
 }
+function qsMark(){try{const v=($('#t').value||'').trim();document.querySelectorAll('#tp .pill').forEach(b=>b.classList.toggle('on',b.dataset.set===v))}catch(_){}}
+document.addEventListener('click',e=>{if(e.target.closest('#tp .pill'))setTimeout(qsMark,0)});
 document.addEventListener('click',async e=>{
   const t=e.target.closest('[data-qst],[data-qsn],[data-cap]');if(!t)return;
   if(t.dataset.qst!==undefined){const s=qsGet();s.t=t.dataset.qst;qsSet(s);capDraw();return}
   if(t.dataset.qsn!==undefined){const s=qsGet();s.n=t.dataset.qsn;qsSet(s);capDraw();return}
   const k=t.dataset.cap;
-  if(k==='site'){try{await navigator.clipboard.writeText(qsSite());toast('تم نسخ رابط الموقع')}catch(x){toast(qsSite())}return}
-  if(k==='revoke'){const A=window.ACCT;try{if(!(A&&A.user))throw 0;const r=await A.sb.from('lib_capture_keys').delete().eq('user_id',A.user.id);if(r.error)throw r.error;toast('تم إلغاء الاختصار القديم')}catch(x){toast('ما فيه مفتاح قديم أو تعذر الإلغاء')}}
+  const A=window.ACCT,cp=async(x,m)=>{try{await navigator.clipboard.writeText(x);toast(m)}catch(_){toast(x)}};
+  if(k==='sql'){cp(CSQL,'تم نسخ الكود. الصقه في Supabase');return}
+  if(k==='api'){cp(CAPI,'تم نسخ رابط الحفظ');return}
+  if(k==='key'||k==='newkey'){try{if(!(A&&A.user))throw 0;if(k==='newkey'||!CKEY){await A.sb.from('lib_capture_keys').delete().eq('user_id',A.user.id);const r=await A.sb.from('lib_capture_keys').insert({user_id:A.user.id}).select('key').single();if(r.error)throw r.error;CKEY=r.data.key;capDraw()}cp(CKEY,'تم نسخ المفتاح')}catch(x){toast('شغّل كود SQL من الإعدادات أول')}}
 });
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&window.ACCT&&ACCT.on&&ACCT.reload)ACCT.reload()});
 
