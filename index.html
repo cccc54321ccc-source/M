@@ -181,6 +181,7 @@ a.b{color:inherit}
 [dir="ltr"] .seg .b:last-child{border-radius:0 10px 10px 0}
 [dir="ltr"] .bar button{transform-origin:left}
 </style>
+<link rel="manifest" href="/manifest.webmanifest">
 </head>
 <body><svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><clipPath id="ffc" clipPathUnits="objectBoundingBox"><path d="M0.0842,0.0000 L0.6421,0.0000 C0.7053,0.0000 0.7368,0.0268 0.7684,0.0893 C0.8000,0.1518 0.8316,0.1786 0.8947,0.1786 L0.9158,0.1786 Q1.0000,0.1786 1.0000,0.3214 L1.0000,0.8571 Q1.0000,1.0000 0.9158,1.0000 L0.0842,1.0000 Q0.0000,1.0000 0.0000,0.8571 L0.0000,0.1429 Q0.0000,0.0000 0.0842,0.0000 Z"/></clipPath></defs></svg>
 <div class="app">
@@ -197,7 +198,7 @@ a.b{color:inherit}
     <button id="acct" class="b" aria-label="Account">•</button><input id="q" type="search" placeholder="ابحث بالاسم أو النوع أو الوسم أو الرابط" aria-label="بحث">
     <button id="svb" class="b" type="button" title="تقسيم الشاشة">تقسيم الشاشة</button><button id="ck" class="b" title="لوحة الأوامر">الأوامر <kbd>Ctrl K</kbd></button><button id="ap" class="b" data-m="ap">المظهر</button><button id="lb" class="b" title="Language" aria-label="Language"></button>
     <button id="bx" class="b">نسخ احتياطي</button>
-    <button id="add" class="b pri" data-m="add">+ إضافة ▾</button>
+    <a id="pe" class="b" href="https://playestraha.com/" target="_blank" rel="noopener" title="بلاي استراحة">بلاي استراحة</a><button id="add" class="b pri" data-m="add">+ إضافة ▾</button>
   </header>
   <nav id="pn" class="pn" aria-label="الأقسام"></nav>
   <header id="sech" class="hd0" hidden><h1 id="s1"></h1><p id="s2" class="sub"></p></header>
@@ -4042,7 +4043,7 @@ html.tv ::-webkit-scrollbar{display:none}
   var ua=navigator.userAgent||'',q=location.search+location.hash;
   var forced=/[?&#]tv(=1|=true)?(&|$)/i.test(q), off=/[?&#]tv=0/i.test(q);
   var store=null;try{store=localStorage.getItem('tvmode')}catch(e){}
-  var isTV=/AFT[A-Z]|Android.*TV|SmartTV|SMART-TV|BRAVIA|Tizen|Web0S|WebOS|GoogleTV|CrKey|Fire ?TV|AndroidTV|MiBOX|Chromecast|Philips|HbbTV/i.test(ua);
+  var isTV=/AFT[A-Z]|Android.*TV|SmartTV|SMART-TV|BRAVIA|Tizen|Web0S|WebOS|GoogleTV|CrKey|Fire ?TV|AndroidTV|MiBOX|Chromecast|Philips|HbbTV/i.test(ua)||(/Android/i.test(ua)&&navigator.maxTouchPoints===0);
   var html=document.documentElement;
   function setTV(on,save){
     html.classList.toggle('tv',!!on);
@@ -4195,5 +4196,6 @@ html.tv ::-webkit-scrollbar{display:none}
 })();
 </script>
 <!-- ===== /TV MODE ===== -->
+<script>if('serviceWorker' in navigator)addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){})})</script>
 </body>
 </html>
