@@ -4021,5 +4021,179 @@ const svb=$('#svb');if(svb)svb.onclick=e=>svOpen(e.currentTarget);
 
 })();
 </script>
+<!-- ===== TV MODE (Downloader / Android TV / Fire TV) ===== -->
+<style id="tv-css">
+html.tv{scroll-behavior:auto}
+html.tv body{-webkit-user-select:none;user-select:none}
+html.tv input,html.tv textarea{-webkit-user-select:text;user-select:text}
+html.tv .hint,html.tv kbd,html.tv #ck{display:none!important}
+html.tv a,html.tv button,html.tv .b,html.tv .nv,html.tv .tab,html.tv select{min-height:46px}
+html.tv .nv,html.tv .tab,html.tv .b,html.tv select{font-size:1.02rem}
+html.tv :focus{outline:4px solid var(--acc,#1a73e8)!important;outline-offset:3px!important;box-shadow:0 0 0 9px color-mix(in srgb,var(--acc,#1a73e8) 28%,transparent)!important;position:relative;z-index:3}
+html.tv input:focus,html.tv textarea:focus{border-color:var(--acc,#1a73e8)}
+html.tv .card:focus,html.tv .tile:focus,html.tv .fo:focus{transform:scale(1.035);transition:transform .12s}
+html.tv .lst,html.tv .hero{padding-inline:36px}
+html.tv ::-webkit-scrollbar{display:none}
+#tv-badge{position:fixed;inset-inline-start:14px;bottom:12px;z-index:99;padding:4px 12px;border-radius:999px;background:rgba(0,0,0,.72);color:#fff;font:600 13px/1.6 "Segoe UI",Tahoma,Arial,sans-serif;opacity:0;transition:opacity .3s;pointer-events:none}
+#tv-badge.on{opacity:1}
+</style>
+<script id="tv-js">
+(function(){
+  var ua=navigator.userAgent||'',q=location.search+location.hash;
+  var forced=/[?&#]tv(=1|=true)?(&|$)/i.test(q), off=/[?&#]tv=0/i.test(q);
+  var store=null;try{store=localStorage.getItem('tvmode')}catch(e){}
+  var isTV=/AFT[A-Z]|Android.*TV|SmartTV|SMART-TV|BRAVIA|Tizen|Web0S|WebOS|GoogleTV|CrKey|Fire ?TV|AndroidTV|MiBOX|Chromecast|Philips|HbbTV/i.test(ua);
+  var html=document.documentElement;
+  function setTV(on,save){
+    html.classList.toggle('tv',!!on);
+    if(on)applyZoom();else document.body&&(document.body.style.zoom='');
+    if(save){try{localStorage.setItem('tvmode',on?'1':'0')}catch(e){}}
+  }
+  function applyZoom(){
+    // شاشات 1080p اللي يظهر فيها الموقع بعرض 1920 بكسل: نكبّره عشان الخط يقرأ من بعيد
+    var w=window.innerWidth,z=w>1400?Math.min(1.6,w/1280):1;
+    if(document.body)document.body.style.zoom=z>1?String(z):'';
+  }
+  if(off)setTV(false,true);
+  else if(forced||store==='1'||(isTV&&store!=='0'))setTV(true,forced);
+  addEventListener('resize',function(){if(html.classList.contains('tv'))applyZoom()});
+  document.addEventListener('DOMContentLoaded',function(){if(html.classList.contains('tv'))applyZoom();boot()});
+
+  var SEL='a[href],button:not([disabled]),input:not([type=hidden]):not([disabled]),select:not([disabled]),textarea:not([disabled]),summary,[tabindex]:not([tabindex="-1"])';
+  var AUTO='article.card,.tile,.fo,.nv,.tab,.pn>*,.favs>*,[data-card],[data-m],[role=button],[role=tab],.sv-it,.chip,.tg';
+  function visible(el){
+    if(!el.getClientRects().length)return false;
+    var cs=getComputedStyle(el);if(cs.visibility==='hidden'||cs.pointerEvents==='none')return false;
+    var r=el.getBoundingClientRect();return r.width>2&&r.height>2;
+  }
+  function scope(){
+    var ds=document.querySelectorAll('dialog[open]');
+    if(ds.length)return ds[ds.length-1];
+    var pop=popup();return pop||document;
+  }
+  function popup(){
+    var l=document.querySelectorAll('#menu:not([hidden]),#am:not([hidden])');
+    return l.length?l[l.length-1]:null;
+  }
+  function cands(){
+    return Array.prototype.filter.call(scope().querySelectorAll(SEL),function(el){
+      if(el.closest('[inert],[hidden]'))return false;
+      if(el.tagName==='INPUT'&&(el.type==='file'||el.type==='checkbox'&&false))return false;
+      return visible(el);
+    });
+  }
+  function boot(){
+    var mo=new MutationObserver(function(ms){
+      if(!html.classList.contains('tv'))return;
+      mark(document);
+      ms.forEach(function(m){
+        if(m.type==='attributes'&&m.attributeName==='open'&&m.target.tagName==='DIALOG'&&m.target.open)setTimeout(function(){focusFirst(m.target)},60);
+      });
+    });
+    mo.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['open']});
+    mark(document);
+    if(html.classList.contains('tv')){
+      setTimeout(function(){if(!document.activeElement||document.activeElement===document.body)focusFirst(document)},500);
+      badge('وضع التلفزيون: الأسهم للتنقل، OK للفتح، رجوع للإغلاق');
+    }
+  }
+  function mark(root){
+    if(!html.classList.contains('tv'))return;
+    var list=root.querySelectorAll?root.querySelectorAll(AUTO):[];
+    for(var i=0;i<list.length;i++){var e=list[i];
+      if(/^(A|BUTTON|INPUT|SELECT|TEXTAREA)$/.test(e.tagName))continue;
+      if(!e.hasAttribute('tabindex'))e.setAttribute('tabindex','0');
+    }
+  }
+  function focusFirst(root){
+    var c=Array.prototype.filter.call((root.querySelectorAll?root:document).querySelectorAll(SEL),visible);
+    var pref=c.filter(function(e){return e.tagName!=='INPUT'&&e.tagName!=='TEXTAREA'&&!e.classList.contains('cl')});
+    var t=(pref[0]||c[0]);if(t)focusEl(t);
+  }
+  var bt,lastF=null;
+  document.addEventListener('focusin',function(e){if(!e.target.closest||!e.target.closest('#menu,#am,dialog'))lastF=e.target},true);
+  function badge(t){
+    var b=document.getElementById('tv-badge');
+    if(!b){b=document.createElement('div');b.id='tv-badge';document.body.appendChild(b)}
+    b.textContent=t;b.classList.add('on');clearTimeout(bt);bt=setTimeout(function(){b.classList.remove('on')},4500);
+  }
+  function focusEl(el){
+    try{el.focus({preventScroll:true})}catch(e){el.focus()}
+    try{el.scrollIntoView({block:'center',inline:'nearest'})}catch(e){}
+  }
+  function center(r){return{x:r.left+r.width/2,y:r.top+r.height/2}}
+  function move(dir){
+    var cur=document.activeElement,all=cands();
+    if(!all.length)return false;
+    if(!cur||cur===document.body||all.indexOf(cur)<0){
+      // لو التركيز خارج النطاق (مثلاً داخل صفحة/حوار) ابدأ من أول عنصر
+      if(cur&&cur!==document.body&&scope()!==document&&!scope().contains(cur)){focusFirst(scope());return true}
+      if(!cur||cur===document.body){focusFirst(scope());return true}
+    }
+    var a=cur.getBoundingClientRect(),ac=center(a),best=null,bs=1e12;
+    all.forEach(function(el){
+      if(el===cur||cur.contains(el)&&false)return;
+      var r=el.getBoundingClientRect(),c=center(r),dx=c.x-ac.x,dy=c.y-ac.y,main,cross,ok;
+      if(dir==='left'){ok=r.right<=a.left+a.width*0.35+1||dx<-4&&Math.abs(dx)>Math.abs(dy)*.6;main=-dx;cross=Math.abs(dy)}
+      else if(dir==='right'){ok=r.left>=a.right-a.width*0.35-1||dx>4&&Math.abs(dx)>Math.abs(dy)*.6;main=dx;cross=Math.abs(dy)}
+      else if(dir==='up'){ok=dy<-4&&(r.bottom<=a.top+a.height*0.5+1||Math.abs(dy)>Math.abs(dx)*.6);main=-dy;cross=Math.abs(dx)}
+      else{ok=dy>4&&(r.top>=a.bottom-a.height*0.5-1||Math.abs(dy)>Math.abs(dx)*.6);main=dy;cross=Math.abs(dx)}
+      if(!ok||main<=0)return;
+      // تداخل على المحور العمودي يقلل العقوبة
+      var ov=(dir==='left'||dir==='right')?Math.min(a.bottom,r.bottom)-Math.max(a.top,r.top):Math.min(a.right,r.right)-Math.max(a.left,r.left);
+      var s=main+cross*(ov>0?1.2:3);
+      if(s<bs){bs=s;best=el}
+    });
+    if(best){focusEl(best);return true}
+    // ما فيه عنصر بالاتجاه: مرّر الصفحة شوي
+    if(dir==='down'||dir==='up'){var sc=document.scrollingElement||document.documentElement;sc.scrollBy(0,dir==='down'?280:-280)}
+    return true;
+  }
+  function closeTop(){
+    var ds=document.querySelectorAll('dialog[open]');
+    if(ds.length){var d=ds[ds.length-1];
+      var ev=new Event('cancel',{cancelable:true});
+      if(d.dispatchEvent(ev))d.close();
+      return true}
+    var pop=popup();
+    if(pop){pop.hidden=true;if(lastF&&document.contains(lastF))focusEl(lastF);return true}
+    var sd=document.getElementById('side');
+    if(sd&&document.body.classList.contains('menu')){document.body.classList.remove('menu');return true}
+    return false;
+  }
+  var KEYS={37:'left',38:'up',39:'right',40:'down',ArrowLeft:'left',ArrowUp:'up',ArrowRight:'right',ArrowDown:'down'};
+  addEventListener('keydown',function(e){
+    // اكتشاف تلقائي: لو ما كان وضع التلفزيون شغّال وجهاز بلا ماوس/لمس، فعّله عند أول ضغطة سهم
+    if(!html.classList.contains('tv')&&KEYS[e.key||e.keyCode]&&!e.ctrlKey&&!e.altKey&&!e.metaKey){
+      var noHover=!matchMedia('(hover:hover) and (pointer:fine)').matches&&!('ontouchstart' in window)&&navigator.maxTouchPoints===0;
+      var t0=e.target&&e.target.tagName;
+      if(noHover&&store!=='0'&&!/INPUT|TEXTAREA|SELECT/.test(t0||'')){setTV(true,false);mark(document);badge('وضع التلفزيون شغّال')}
+    }
+    if(!html.classList.contains('tv'))return;
+    if(e.ctrlKey||e.altKey||e.metaKey)return;
+    var k=e.key,kc=e.keyCode,t=e.target,tag=t&&t.tagName,typing=(tag==='INPUT'&&!/^(button|checkbox|radio|submit|range|color|file)$/i.test(t.type))||tag==='TEXTAREA'||(t&&t.isContentEditable);
+    // زر الرجوع في ريموت أندرويد
+    if(k==='GoBack'||k==='BrowserBack'||kc===4||k==='XF86Back'||(k==='Escape'&&false)){
+      if(closeTop()){e.preventDefault();e.stopPropagation()}return;
+    }
+    if(k==='Backspace'&&!typing){if(closeTop()){e.preventDefault();e.stopPropagation()}return}
+    var dir=KEYS[k]||KEYS[kc];
+    if(dir){
+      if(typing&&(dir==='left'||dir==='right')){
+        // داخل خانة الكتابة: الأسهم الجانبية تحرّك المؤشر
+        return;
+      }
+      if(tag==='SELECT'&&(dir==='up'||dir==='down')&&e.target.matches(':focus')&&false)return;
+      e.preventDefault();e.stopPropagation();move(dir);return;
+    }
+    if((k==='Enter'||k===' '||kc===13||kc===23)&&t&&!/^(A|BUTTON|INPUT|SELECT|TEXTAREA|SUMMARY)$/.test(tag)&&t.hasAttribute('tabindex')){
+      e.preventDefault();t.click();return;
+    }
+    if(k==='ContextMenu'||k==='MediaPlayPause'||kc===82){ /* زر القائمة: افتح القائمة الجانبية/الأوامر لو موجودة */ }
+  },true);
+  // زر خفي لتبديل الوضع: افتح الموقع بـ ?tv=1 للتفعيل أو ?tv=0 للإيقاف
+})();
+</script>
+<!-- ===== /TV MODE ===== -->
 </body>
 </html>
